@@ -14,7 +14,7 @@
     <div class="seal"><span>武</span></div>
     <div class="brand-txt">
       <h1><span>武术训练排课器</span></h1>
-      <p><span>导入动作 · 自动分组 · 组间休息</span></p>
+      <p><span>自建分类 · 自动分组 · 组间休息</span></p>
     </div>
   </div>
   <nav class="tabs">
@@ -30,30 +30,18 @@
   <section class="view on" id="v-library">
     <div class="card">
       <div class="card-h">
-        <h2><span>导入动作</span></h2>
-        <span class="hint"><span>一行一个动作，可写「名称 | 分类 | 次数」，次数支持 30、30秒、30米</span></span>
+        <h2><span>分类</span></h2>
+        <span class="hint"><span>先建分类，再到下面的分类里逐个添加动作；动作的次数／时长点开就能改，秒数请填数字（2 分钟填 120）</span></span>
       </div>
-      <div class="import-grid">
-        <textarea id="importBox" rows="7" placeholder="日字冲捶|手法|100
-正掌|手法|100
-转身掌|手法|40
-平板支撑|体能|60秒
-行进间弓步出拳|踢腿|30米"></textarea>
-        <div class="import-side">
-          <label class="field"><span>默认分类（未写分类时使用）</span><input id="importCat" list="catOptions" value="未分类"></label>
-          <label class="field"><span>导入方式</span>
-            <select id="importMode">
-              <option value="add">追加到现有库（同名自动去重）</option>
-              <option value="new">清空后重新导入</option>
-            </select>
-          </label>
-          <button class="btn primary" data-action="import"><span>识别并导入</span></button>
-        </div>
+      <div class="newcat-row">
+        <input id="newCatName" maxlength="12" placeholder="新分类名称，例如：器械、八极小架">
+        <button class="btn primary" data-action="create-cat"><span>创建分类</span></button>
       </div>
+      <div class="cat-tags" id="catTags"></div>
       <div class="row-actions">
         <button class="btn ghost" data-action="load-warmup"><span>载入热身综合</span></button>
         <button class="btn ghost" data-action="load-basic"><span>载入咏春基本功</span></button>
-        <button class="btn ghost" data-action="restore-all"><span>恢复全部示例</span></button>
+        <button class="btn ghost" data-action="restore-all"><span>恢复示例</span></button>
         <button class="btn ghost danger" data-action="clear-all"><span>清空动作库</span></button>
       </div>
     </div>
@@ -133,6 +121,7 @@
 
 <datalist id="catOptions"></datalist>
 <div id="toast"></div>
+
 
 <script src="core.js"></script>
 <script src="ui.js"></script>
