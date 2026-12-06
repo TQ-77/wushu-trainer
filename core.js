@@ -78,6 +78,7 @@ const PRESET_BASIC = [
 
 const DEFAULT_STATE = {
   acts: PRESET_WARM.concat(PRESET_BASIC),
+  cats: [],
   sel: ['热身','压腿','踢腿'],
   cfg: { block:4, rounds:1, rest:45, group:'cat', estimate:true },
   steps: [],
@@ -102,6 +103,7 @@ function loadState(){
     });
     return {
       acts: acts,
+      cats: Array.isArray(s.cats)? s.cats : [],
       sel: Array.isArray(s.sel)? s.sel : DEFAULT_STATE.sel,
       cfg: Object.assign({}, DEFAULT_STATE.cfg, s.cfg||{}),
       steps: renamed? [] : (Array.isArray(s.steps)? s.steps : []),
@@ -150,6 +152,7 @@ function toast(msg){
 }
 function catsOf(){
   const set = new Set(state.acts.map(a => a.cat || '未分类'));
+  (state.cats || []).forEach(c => set.add(c));
   return Array.from(set).sort((a,b)=>{
     const ia = CAT_ORDER.indexOf(a), ib = CAT_ORDER.indexOf(b);
     if(ia !== -1 && ib !== -1) return ia - ib;
@@ -218,31 +221,64 @@ function switchView(v){
    ========================================================== */
 const UNIT_EST = { reps: 1.5, dist: 1.2 };
 
+let addingCat = null;   // 当前展开「添加动作」的分类
+
+function unitName(u){ return u === 'time' ? '秒' : (u === 'dist' ? '米' : '次'); }
+
 function renderLibrary(){
   const cats = catsOf();
   const dl = $('#catOptions');
   dl.innerHTML = cats.map(c => '<option value="' + esc(c) + '">').join('');
 
-  const total = state.acts.length;
-  $('#actCount').innerHTML = '<span>' + total + ' 个动作</span>';
+  $('#actCount').innerHTML = '<span>' + state.acts.length + ' 个动作</span>';
+
+  // 分类标签
+  const tags = $('#catTags');
+  if(cats.length){
+    tags.innerHTML = cats.map(c => {
+      const n = state.acts.filter(a => (a.cat||'未分类') === c).length;
+      return '<span class="tag"><span class="tag-name">' + esc(c) + '</span>'
+        + '<span class="tag-n">' + n + '</span>'
+        + '<button class="tag-x" data-action="del-cat" data-cat="' + esc(c) + '" title="删除分类">×</button></span>';
+    }).join('');
+  }else{
+    tags.innerHTML = '<span class="hint"><span>还没有分类，先在上面建一个</span></span>';
+  }
 
   const q = query.trim().toLowerCase();
   let html = '';
   cats.forEach(cat => {
-    const list = state.acts.filter(a => (a.cat||'未分类') === cat).filter(a => !q || a.name.toLowerCase().includes(q));
-    if(!list.length) return;
+    const all = state.acts.filter(a => (a.cat||'未分类') === cat);
+    const list = all.filter(a => !q || a.name.toLowerCase().includes(q));
+    if(q && !list.length) return;
+
     html += '<div class="cat-group">'
       + '<div class="cat-head">'
       +   '<span class="cat-name">' + esc(cat) + '</span>'
-      +   '<span class="cat-count">' + list.length + ' 个</span>'
-      +   '<button class="mini" data-action="only-cat" data-cat="' + esc(cat) + '"><span>只练这类</span></button>'
-      + '</div>'
-      + '<div class="act-rows">';
+      +   '<span class="cat-count">' + all.length + ' 个</span>'
+      +   '<button class="mini" data-action="start-add" data-cat="' + esc(cat) + '"><span>＋ 添加动作</span></button>'
+      +   (all.length ? '<button class="mini" data-action="only-cat" data-cat="' + esc(cat) + '"><span>只练这类</span></button>' : '')
+      + '</div>';
+
+    if(addingCat === cat && !q){
+      html += '<div class="add-row">'
+        + '<input class="add-name" placeholder="动作名称" maxlength="20">'
+        + '<input class="add-val" type="number" min="1" step="1" value="40" title="次数／时长">'
+        + '<select class="add-unit"><option value="reps">次</option><option value="time">秒</option><option value="dist">米</option></select>'
+        + '<button class="btn primary sm" data-action="add-act" data-cat="' + esc(cat) + '"><span>添加</span></button>'
+        + '<button class="del" data-action="cancel-add" title="收起">×</button>'
+        + '</div>';
+    }
+
+    html += '<div class="act-rows">';
     list.forEach(a => {
       html += '<div class="act-row">'
-        + '<span class="act-name">' + esc(a.name) + (a.note ? '<small>' + esc(a.note) + '</small>' : '') + '</span>'
-        + '<span class="act-val">' + esc(unitLabel(a)) + '</span>'
-        + '<select class="cat-sel" data-act="' + a.id + '" title="修改分类">'
+        + '<input class="name-edit" data-id="' + a.id + '" value="' + esc(a.name) + '" maxlength="20" title="点击可改名">'
+        + '<input class="val-edit" type="number" min="1" step="1" data-id="' + a.id + '" value="' + a.value + '" title="次数／时长，可直接改">'
+        + '<select class="unit-sel" data-id="' + a.id + '" title="单位">'
+        +   ['reps','time','dist'].map(u => '<option value="' + u + '"' + (a.unit === u ? ' selected' : '') + '>' + unitName(u) + '</option>').join('')
+        + '</select>'
+        + '<select class="cat-sel" data-id="' + a.id + '" title="修改分类">'
         +   cats.map(c => '<option value="' + esc(c) + '"' + (c === a.cat ? ' selected' : '') + '>' + esc(c) + '</option>').join('')
         + '</select>'
         + '<button class="del" data-action="del-act" data-id="' + a.id + '" title="删除">×</button>'
@@ -250,57 +286,38 @@ function renderLibrary(){
     });
     html += '</div></div>';
   });
-  if(!html) html = '<div class="empty"><span>' + (q ? '没有匹配的动作' : '动作库是空的，先导入或在上面载入示例') + '</span></div>';
+  if(!html) html = '<div class="empty"><span>' + (q ? '没有匹配的动作' : '还没有分类，先在上面创建分类，再到分类里添加动作') + '</span></div>';
   $('#actList').innerHTML = html;
 }
 
-function doImport(){
-  const raw = $('#importBox').value;
-  const defCat = ($('#importCat').value || '').trim() || '未分类';
-  const mode = $('#importMode').value;
-  if(!raw.trim()){ toast('先粘贴动作名称'); return; }
-
-  const existing = new Set(state.acts.map(a => a.name.replace(/\s/g,'').toLowerCase()));
-  const parsed = [];
-  let dup = 0;
-  raw.split(/\n/).forEach(line => {
-    let t = line.trim();
-    if(!t) return;
-    t = t.replace(/^\d+\s*[.、)）]\s*/, '');           // 去掉行首序号
-    const parts = t.split(/[|｜\t]/).map(x => x.trim()).filter(x => x !== '');
-    const name = parts[0];
-    if(!name) return;
-
-    // 第二段若以数字开头（30 / 30秒 / 30米），视作数值而不是分类
-    let cat = defCat, vraw = '';
-    const p1 = parts[1] || '', p2 = parts[2] || '';
-    if(p1 && /^约?\d/.test(p1)){ vraw = p1; }
-    else if(p1){ cat = p1; vraw = p2; }
-    else if(p2){ vraw = p2; }
-
-    let unit = 'reps', value = 40;
-    if(vraw){
-      const m = vraw.match(/\d+(\.\d+)?/);
-      const num = m ? parseFloat(m[0]) : 40;
-      if(/分|min/i.test(vraw)) { unit = 'time'; value = num * 60; }
-      else if(/秒|sec|s$/i.test(vraw)) { unit = 'time'; value = num; }
-      else if(/米|m$/i.test(vraw)) { unit = 'dist'; value = num; }
-      else { unit = 'reps'; value = num; }
-    }
-    const key = name.replace(/\s/g,'').toLowerCase();
-    if(existing.has(key)){ dup++; return; }
-    existing.add(key);
-    parsed.push(A(name, cat, unit, Math.round(value)));
-  });
-
-  if(mode === 'new'){ state.acts = []; state.steps = []; }
-  state.acts = state.acts.concat(parsed);
-  CAT_ORDER.forEach(c => { if(!state.sel.includes(c) && state.acts.some(a => a.cat === c)) { /* 不自动加选 */ } });
+function createCat(){
+  const el = $('#newCatName');
+  const name = (el.value || '').trim();
+  if(!name){ toast('先输入分类名称'); el.focus(); return; }
+  if(catsOf().includes(name)){ toast('已经有同名分类了'); return; }
+  state.cats = (state.cats || []).concat([name]);
   save();
-  $('#importBox').value = '';
+  el.value = '';
+  addingCat = name;
   renderLibrary();
-  toast('导入 ' + parsed.length + ' 个动作' + (dup ? '，跳过重名 ' + dup + ' 个' : ''));
+  toast('已创建分类「' + name + '」');
 }
+
+function addAction(cat, row){
+  const nameEl = row.querySelector('.add-name');
+  const name = (nameEl.value || '').trim();
+  if(!name){ toast('先填动作名称'); nameEl.focus(); return; }
+  const val = Math.max(1, Math.round(+(row.querySelector('.add-val').value) || 40));
+  const unit = row.querySelector('.add-unit').value;
+  state.acts.push(A(name, cat, unit, val, '', unit === 'time' ? val : 0));
+  state.steps = [];
+  save();
+  renderLibrary();
+  const next = document.querySelector('.add-row .add-name');
+  if(next) next.focus();
+  toast('已添加「' + name + '」');
+}
+
 
 /* ==========================================================
    排课
