@@ -10,7 +10,27 @@ document.addEventListener('click', e => {
   const act = el.dataset.action;
 
   switch(act){
-    case 'import': doImport(); break;
+    case 'create-cat': createCat(); break;
+    case 'del-cat': {
+      const c = el.dataset.cat;
+      const n = state.acts.filter(a => (a.cat||'未分类') === c).length;
+      if(!confirm(n ? '删除分类「' + c + '」及其下 ' + n + ' 个动作？' : '删除空分类「' + c + '」？')) return;
+      state.acts = state.acts.filter(a => (a.cat||'未分类') !== c);
+      state.cats = (state.cats || []).filter(x => x !== c);
+      state.sel = state.sel.filter(x => x !== c);
+      state.steps = [];
+      if(addingCat === c) addingCat = null;
+      save(); renderLibrary(); toast('已删除分类「' + c + '」'); break;
+    }
+    case 'start-add': {
+      addingCat = el.dataset.cat;
+      renderLibrary();
+      const row = document.querySelector('.add-row');
+      if(row) row.querySelector('.add-name').focus();
+      break;
+    }
+    case 'cancel-add': addingCat = null; renderLibrary(); break;
+    case 'add-act': addAction(el.dataset.cat, el.closest('.add-row')); break;
     case 'del-act': {
       const id = el.dataset.id;
       state.acts = state.acts.filter(a => a.id !== id);
@@ -62,12 +82,13 @@ document.addEventListener('click', e => {
     }
     case 'restore-all': {
       state.acts = PRESET_WARM.concat(PRESET_BASIC).map(a => A(a.name, a.cat, a.unit, a.value, a.note, a.est));
+      state.cats = []; addingCat = null;
       state.steps = [];
-      save(); renderLibrary(); toast('已恢复全部示例动作'); break;
+      save(); renderLibrary(); toast('已恢复示例动作'); break;
     }
     case 'clear-all': {
-      if(!confirm('清空动作库？此操作不可撤销。')) return;
-      state.acts = []; state.steps = []; state.sel = [];
+      if(!confirm('清空动作库（分类也会一起清掉）？此操作不可撤销。')) return;
+      state.acts = []; state.cats = []; addingCat = null; state.steps = []; state.sel = [];
       save(); renderLibrary(); toast('动作库已清空'); break;
     }
 
@@ -87,11 +108,29 @@ document.addEventListener('click', e => {
 });
 
 document.addEventListener('change', e => {
-  const sel = e.target.closest('.cat-sel');
-  if(sel){
-    const id = sel.dataset.act;
-    const a = state.acts.find(x => x.id === id);
-    if(a){ a.cat = sel.value; state.steps = []; save(); renderLibrary(); }
+  const t = e.target;
+  if(t.classList.contains('cat-sel') || t.classList.contains('name-edit') || t.classList.contains('val-edit') || t.classList.contains('unit-sel')){
+    const a = state.acts.find(x => x.id === t.dataset.id);
+    if(!a) return;
+    if(t.classList.contains('name-edit')){
+      const v = t.value.trim();
+      if(!v){ toast('名称不能空着'); t.value = a.name; return; }
+      a.name = v;
+    }else if(t.classList.contains('val-edit')){
+      const v = Math.max(1, Math.round((+t.value) || 0));
+      if(!(+t.value)){ t.value = a.value; return; }
+      a.value = v;
+      if(a.unit === 'time') a.est = v;
+    }else if(t.classList.contains('unit-sel')){
+      a.unit = t.value;
+      a.est = a.unit === 'time' ? a.value : 0;
+    }else{
+      a.cat = t.value;
+    }
+    state.steps = [];
+    save();
+    renderLibrary();
+    toast('已更新「' + a.name + '」');
     return;
   }
   if(e.target.id === 'cfgBlock'){ state.cfg.block = Math.max(1, Math.min(12, +e.target.value || 1)); save(); }
@@ -109,6 +148,14 @@ document.addEventListener('input', e => {
 });
 
 document.addEventListener('keydown', e => {
+  if(e.key === 'Enter' && e.target.classList.contains('add-name')){
+    e.preventDefault();
+    const row = e.target.closest('.add-row');
+    const btn = row.querySelector('[data-action="add-act"]');
+    addAction(btn.dataset.cat, row);
+    return;
+  }
+  if(e.key === 'Enter' && e.target.id === 'newCatName'){ e.preventDefault(); createCat(); return; }
   if(currentView !== 'train') return;
   if(e.target.matches('input, textarea, select')) return;
   if(e.code === 'Space'){ e.preventDefault(); togglePause(); }
