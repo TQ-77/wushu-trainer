@@ -30,11 +30,13 @@ function loadState(){
       if(b.sub === '套路' && (b.cat === '咏春拳动作库' || b.cat === '八极拳动作库')){
         b.sub = b.name;
       }
-      // 旧数据兼容：咏春单操由统称「单操基本功」按备注前缀还原为手法/防手/转马/攻手/肘法/攻防
+      // 旧数据兼容：咏春散式由统称「单操基本功」按备注前缀还原为攻击手法/防手/转马/攻手/肘法/攻防
       if(b.cat === '咏春拳动作库' && (b.sub === '单操基本功' || !b.sub)){
         const pref = (b.note || '').split(' · ')[0].trim();
-        if(['手法','防手','转马','攻手','肘法','攻防'].includes(pref)) b.sub = pref;
+        if(['攻击手法','手法','防手','转马','攻手','肘法','攻防'].includes(pref)) b.sub = pref === '手法' ? '攻击手法' : pref;
       }
+      // 旧数据兼容：咏春「手法」分组更名为「攻击手法」
+      if(b.cat === '咏春拳动作库' && b.sub === '手法') b.sub = '攻击手法';
       return b;
     });
     const cats = (Array.isArray(s.cats)? s.cats : []).map(remap);
