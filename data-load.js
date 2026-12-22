@@ -24,12 +24,18 @@ function loadState(){
         renamed = true;
         b.name = a.name.split('锤').join('捶');
       }
+      // 旧数据兼容：套路动作的二级分组由统称「套路」改为各套路名
+      if(b.sub === '套路' && (b.cat === '咏春拳动作库' || b.cat === '八极拳动作库')){
+        b.sub = b.name;
+      }
       return b;
     });
     const cats = (Array.isArray(s.cats)? s.cats : []).map(remap);
     const sel = (Array.isArray(s.sel)? s.sel : DEFAULT_STATE.sel).map(remap);
+    const dropped = new Set(['一指顶墙踮脚马步蹲桩','后横','提胯合练单阳打','猛虎爬山大缠','顺步单提','扶猴','摇膀胯','穿林','抱肘、提肘','黑虎提伏虎式']);
+    const actsClean = acts.filter(a => !dropped.has(a.name));
     return {
-      acts: acts,
+      acts: actsClean,
       cats: cats,
       sel: sel,
       cfg: Object.assign({}, DEFAULT_STATE.cfg, s.cfg||{}),
