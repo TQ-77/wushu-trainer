@@ -22,10 +22,12 @@ function subsOf(cat, all){
 
 function renderLibrary(){
   const cats = catsOf();
+  const listCats = viewCat ? [viewCat] : cats;
   const dl = $('#catOptions');
   dl.innerHTML = cats.map(c => '<option value="' + esc(c) + '">').join('');
 
-  $('#actCount').innerHTML = '<span>' + state.acts.length + ' 个动作</span>';
+  const filtered = state.acts.filter(a => listCats.includes(a.cat||'未分类'));
+  $('#actCount').innerHTML = '<span>' + filtered.length + ' 个动作</span>';
 
   // 分类标签
   const tags = $('#catTags');
@@ -41,8 +43,10 @@ function renderLibrary(){
   }
 
   const q = query.trim().toLowerCase();
-  let html = '';
-  cats.forEach(cat => {
+  let html = viewCat
+    ? '<button class="btn ghost sm back-btn" data-action="back-home"><span>← 返回首页</span></button>'
+    : '';
+  listCats.forEach(cat => {
     const all = state.acts.filter(a => (a.cat||'未分类') === cat);
     const hit = all.filter(a => !q || a.name.toLowerCase().includes(q));
     if(q && !hit.length) return;
