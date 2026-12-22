@@ -200,54 +200,58 @@ function renderBrowse(){
   const meta = CARD_META[b.cat] || { icon:'🥋', label:b.cat };
   const all = state.acts.filter(a => (a.cat||'未分类')===b.cat);
   const isRec = sub => (RECORD_SUBS[b.cat] || []).includes(sub);
-  let head, body, topBtn, subCount;
+  const subs = subsOf(b.cat, all);
+  const recordSubs = subs.filter(isRec);
+  const routineSubs = subs.filter(s => !isRec(s));
 
-  if(b.sub){
-    const list = all.filter(a => (a.sub||'其他')===b.sub);
-    subCount = list.length;
-    const collapsed = isRec(b.sub);
-    head = meta.icon + ' ' + esc(meta.label) + ' · ' + esc(b.sub);
-    body = '<div class="browse-list">' + (list.length ? list.map((a,i)=>browseRowHtml(a,i,collapsed)).join('') : '<div class="empty"><span>暂无动作</span></div>') + '</div>';
-    topBtn = isRec(b.sub)
-      ? '<span class="br-tag">记录查阅 · 不进入训练</span>'
-      : '<button class="btn primary" data-action="start-sub" data-cat="' + esc(b.cat) + '" data-sub="' + esc(b.sub) + '"><span>训练此组</span></button>';
-  }else{
-    const subs = subsOf(b.cat, all);
-    subCount = all.length;
-    head = meta.icon + ' ' + esc(meta.label);
-    const recordSubs = subs.filter(isRec);
-    const routineSubs = subs.filter(s => !isRec(s));
-    let off = 0;
-    const groupHtml = sub => {
-      const list = all.filter(a => (a.sub||'其他')===sub);
-      const readonly = isRec(sub);
-      const rows = list.map((a,i)=>browseRowHtml(a, off+i, readonly)).join('');
-      off += list.length;
-      const headBtn = readonly
-        ? '<span class="br-tag">记录查阅</span>'
-        : '<button class="btn sm ghost" data-action="start-sub" data-cat="' + esc(b.cat) + '" data-sub="' + esc(sub) + '"><span>训练此组</span></button>';
-      return '<div class="br-group">'
-        + '<div class="br-group-head"><span>' + esc(sub) + '</span><span class="br-meta">' + list.length + ' 个</span>' + headBtn + '</div>'
-        + '<div class="browse-list">' + rows + '</div></div>';
-    };
-    const parts = [];
-    if(recordSubs.length){
-      parts.push('<div class="br-section-title">单式基本功 · 记录查阅</div>' + recordSubs.map(groupHtml).join(''));
-    }
-    if(routineSubs.length){
-      parts.push('<div class="br-section-title">套路 · 可训练</div>' + routineSubs.map(groupHtml).join(''));
-    }
-    body = parts.join('');
-    topBtn = routineSubs.length
-      ? '<button class="btn primary" data-action="start-cat" data-cat="' + esc(b.cat) + '"><span>开始训练本门类套路</span></button>'
-      : '';
+  // —— 门类菜单页：单操 · 基本功 / 套路 两个入口 ——
+  if(b.group === 'menu'){
+    const recN = all.filter(a => isRec(a.sub||'')).length;
+    const rouN = all.length - recN;
+    const recBtn = recordSubs.length
+      ? '<button class="hp-card" data-action="browse-group" data-cat="' + esc(b.cat) + '" data-group="record">'
+        + '<span class="hp-card-title">单操 · 基本功</span>'
+        + '<span class="hp-card-sub">' + recN + ' 个动作 · 查阅</span></button>' : '';
+    const rouBtn = routineSubs.length
+      ? '<button class="hp-card" data-action="browse-group" data-cat="' + esc(b.cat) + '" data-group="routine">'
+        + '<span class="hp-card-title">套路</span>'
+        + '<span class="hp-card-sub">' + rouN + ' 个动作</span></button>' : '';
+    box.innerHTML = '<div class="card"><div class="done-card">'
+      + '<h2><span>' + meta.icon + ' ' + esc(meta.label) + '</span></h2>'
+      + '<div class="hp-list">' + recBtn + rouBtn + '</div>'
+      + '<div class="ctrl"><button class="btn ghost" data-action="back-home"><span>返回首页</span></button></div>'
+      + '</div></div>';
+    return;
   }
+
+  const useRecord = b.group === 'record';
+  const listSubs = b.sub ? [b.sub] : (useRecord ? recordSubs : routineSubs);
+  const groupHtml = sub => {
+    const list = all.filter(a => (a.sub||'其他')===sub);
+    const readonly = isRec(sub);
+    const rows = list.map((a,i)=>browseRowHtml(a,i,readonly)).join('');
+    const headBtn = readonly
+      ? '<span class="br-tag">记录查阅</span>'
+      : '<button class="btn sm ghost" data-action="start-sub" data-cat="' + esc(b.cat) + '" data-sub="' + esc(sub) + '"><span>训练此组</span></button>';
+    return '<div class="br-group">'
+      + '<div class="br-group-head"><span>' + esc(sub) + '</span><span class="br-meta">' + list.length + ' 个</span>' + headBtn + '</div>'
+      + '<div class="browse-list">' + rows + '</div></div>';
+  };
+  const body = listSubs.map(groupHtml).join('');
+  const groupActs = all.filter(a => listSubs.includes(a.sub||''));
+  const subCount = groupActs.length;
+  const tail = b.sub ? ' · ' + esc(b.sub)
+    : (b.group === 'record' ? ' · 单操基本功' : (b.group === 'routine' ? ' · 套路' : ''));
+  const head = meta.icon + ' ' + esc(meta.label) + tail;
+  const topBtn = (b.group === 'routine' && routineSubs.length)
+    ? '<button class="btn primary" data-action="start-cat" data-cat="' + esc(b.cat) + '"><span>开始训练本门类套路</span></button>' : '';
+  const backBtn = b.group ? '<button class="btn ghost" data-action="back-menu"><span>← 返回门类</span></button>' : '';
 
   box.innerHTML = '<div class="card"><div class="done-card">'
     + '<h2><span>' + head + '</span></h2>'
     + '<p><span>共 ' + subCount + ' 个动作 · 先看安排，再点击开始训练</span></p>'
     + body
-    + '<div class="ctrl">' + topBtn
+    + '<div class="ctrl">' + topBtn + backBtn
     + '<button class="btn ghost" data-action="back-home"><span>返回首页</span></button></div>'
     + '</div></div>';
 }
