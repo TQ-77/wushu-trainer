@@ -118,12 +118,14 @@ function addAction(cat, sub, row){
   const nameEl = row.querySelector('.add-name');
   const name = (nameEl.value || '').trim();
   if(!name){ toast('先填动作名称'); nameEl.focus(); return; }
-  const val = Math.max(1, Math.round(+(row.querySelector('.add-val').value) || 40));
-  const unit = row.querySelector('.add-unit').value;
+  const valEl = row.querySelector('.add-val');
+  const unitEl = row.querySelector('.add-unit');
+  const val = valEl ? Math.max(1, Math.round(+(valEl.value) || 40)) : 40;
+  const unit = unitEl ? unitEl.value : 'reps';
   state.acts.push(A(name, cat, unit, val, '', unit === 'time' ? val : 0, '', sub || ''));
   state.steps = [];
   save();
-  renderLibrary();
+  rerenderCurrent();
   const next = document.querySelector('.add-row .add-name');
   if(next) next.focus();
   toast('已添加「' + name + '」');
