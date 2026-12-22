@@ -106,17 +106,18 @@ function switchView(v){
    ========================================================== */
 const CARD_META = {
   '热身动作库': { icon:'🔥', tag:'活动关节 · 踢腿 · 协调体能', label:'热身训练' },
-  '咏春拳动作库': { icon:'✋', tag:'单操基本功 · 套路', label:'咏春拳训练' },
+  '咏春拳动作库': { icon:'✋', tag:'散式基本功 · 套路', label:'咏春拳训练' },
   '八极拳动作库': { icon:'✊', tag:'单操基本功 · 套路', label:'八极拳训练' },
   '桩功': { icon:'🧘', tag:'站桩 · 卧桩 · 动桩 · 收功', label:'桩功训练' }
 };
 function catLabel(cat){ return (CARD_META[cat] && CARD_META[cat].label) || cat; }
 
-function beginTraining(cats, sub){
+function beginTraining(cats, sub, opts){
   state.timerMode = false;
   browseSel = null;
   state.sel = cats.slice();
   state.subFilter = sub || null;
+  state.recordOnly = !!(opts && opts.recordOnly);
   const r = buildSteps();
   if(!r){ toast('该门类暂无可训练动作'); return; }
   state.steps = r.steps;
