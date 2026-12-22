@@ -157,7 +157,7 @@ function renderHome(){
     html += '<h3 class="hp-group-title">' + meta.icon + ' ' + esc(meta.label) + '</h3>';
     subs.forEach(sub => {
       const n = list.filter(a => (a.sub||'其他') === sub).length;
-      const browse = (sub === '单操基本功');
+      const browse = (RECORD_SUBS[menuCat] || []).includes(sub);
       html += '<button class="hp-card" data-action="' + (browse ? 'browse-sub' : 'start-sub') + '" data-cat="' + esc(menuCat) + '" data-sub="' + esc(sub) + '">'
         + '<span class="hp-card-title">' + esc(sub) + '</span>'
         + '<span class="hp-card-sub">' + n + ' 个动作' + (browse ? ' · 查阅' : '') + '</span></button>';
