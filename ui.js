@@ -44,11 +44,17 @@ document.addEventListener('click', e => {
       closeDetail();
       save(); renderLibrary(); break;
     }
-    case 'start-all': beginTraining(catsOf(), null); break;
-    case 'open-cat': menuCat = el.dataset.cat; switchView('home'); break;
+    case 'start-all': state.timerMode = true; state.steps = []; save(); switchView('train'); break;
+    case 'start-timer': {
+      const r = buildTimerSteps();
+      state.steps = r.steps; save(); startSession(); break;
+    }
+    case 'open-cat': menuCat = null; browseSel = { cat: el.dataset.cat, sub: null }; switchView('train'); break;
     case 'start-cat': beginTraining([el.dataset.cat], null); break;
     case 'start-sub': beginTraining([el.dataset.cat], el.dataset.sub); break;
-    case 'back-home': menuCat = null; switchView('home'); break;
+    case 'browse-sub': browseSub(el.dataset.cat, el.dataset.sub); break;
+    case 'back-cat': { if(browseSel && browseSel.sub){ browseSel = { cat:browseSel.cat, sub:null }; switchView('train'); } else { browseSel = null; menuCat = null; switchView('home'); } break; }
+    case 'back-home': browseSel = null; menuCat = null; switchView('home'); break;
     case 'to-train': switchView('train'); break;
     case 'toggle-cat': {
       const c = el.dataset.cat;
@@ -163,11 +169,22 @@ document.addEventListener('change', e => {
   if(e.target.id === 'cfgEstimate'){ state.cfg.estimate = e.target.checked; save(); }
 });
 
+function refreshTimerTotal(){
+  const t = state.timer;
+  const el = document.getElementById('timerTotal');
+  if(!el) return;
+  const totalMin = Math.round(t.mins * t.groups + t.rest * Math.max(0, t.groups - 1) / 60);
+  el.textContent = '约 ' + totalMin + ' 分钟 · ' + t.groups + ' 组';
+}
+
 document.addEventListener('input', e => {
   if(e.target.id === 'search'){ query = e.target.value; renderLibrary(); }
   if(e.target.id === 'cfgBlock'){ state.cfg.block = Math.max(1, Math.min(12, +e.target.value || 1)); }
   if(e.target.id === 'cfgRounds'){ state.cfg.rounds = Math.max(1, Math.min(8, +e.target.value || 1)); }
   if(e.target.id === 'cfgRest'){ state.cfg.rest = Math.max(0, Math.min(300, +e.target.value || 0)); }
+  if(e.target.id === 'tMins'){ state.timer.mins = Math.max(1, Math.round(+e.target.value || 1)); save(); refreshTimerTotal(); }
+  if(e.target.id === 'tGroups'){ state.timer.groups = Math.max(1, Math.round(+e.target.value || 1)); save(); refreshTimerTotal(); }
+  if(e.target.id === 'tRest'){ state.timer.rest = Math.max(0, Math.round(+e.target.value || 0)); save(); refreshTimerTotal(); }
 });
 
 document.addEventListener('keydown', e => {
