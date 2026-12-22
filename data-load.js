@@ -50,7 +50,15 @@ function loadState(){
     DEFAULT_STATE.acts.forEach((x, idx) => { presetOrder[x.name] = idx; });
     const savedByName = {};
     cleanSaved.forEach(a => { savedByName[a.name] = a; });
-    const merged = DEFAULT_STATE.acts.map(p => savedByName[p.name] ? Object.assign({}, p, savedByName[p.name]) : JSON.parse(JSON.stringify(p)));
+    const merged = DEFAULT_STATE.acts.map(p => {
+      const a = savedByName[p.name];
+      if(!a) return JSON.parse(JSON.stringify(p));
+      const m = Object.assign({}, p, a);
+      // 分组与备注前缀以预设为准，纠正旧存档里遗留的陈旧分组（如膀手误归防手组合）
+      m.sub = p.sub;
+      m.note = p.note;
+      return m;
+    });
     cleanSaved.forEach(a => { if(!(a.name in presetOrder)) merged.push(a); });
     merged.sort((a, b) => (presetOrder[a.name] ?? 1e9) - (presetOrder[b.name] ?? 1e9));
     return {
