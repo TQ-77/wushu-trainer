@@ -173,7 +173,7 @@ function exportPlan(){
   if(!state.steps.length){ toast('先生成训练计划'); return; }
   const d = new Date();
   const pad = n => String(n).padStart(2,'0');
-  let txt = '武术训练计划  ' + d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) + '\n';
+  let txt = '练拳记 · 训练计划  ' + d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) + '\n';
   txt += '动作 ' + state.steps.filter(s=>s.kind==='work').length + ' 个，组间休息 ' + state.cfg.rest + ' 秒，预计 ' + Math.round(totalSeconds(state.steps)/60) + ' 分钟\n\n';
 
   let cur = '';
@@ -192,7 +192,7 @@ function exportPlan(){
   const blob = new Blob([txt], {type:'text/plain;charset=utf-8'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = '武术训练计划.txt';
+  a.download = '练拳记训练计划.txt';
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href), 3000);
   toast('已导出计划文本');
