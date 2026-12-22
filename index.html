@@ -18,7 +18,8 @@
     </div>
   </div>
   <nav class="tabs">
-    <button class="tab on" data-view="library"><span>动作库</span></button>
+    <button class="tab on" data-view="home"><span>首页</span></button>
+    <button class="tab" data-view="library"><span>动作库</span></button>
     <button class="tab" data-view="plan"><span>排课</span></button>
     <button class="tab" data-view="train"><span>训练</span></button>
     <button class="tab" data-view="history"><span>记录</span></button>
@@ -26,8 +27,17 @@
 </header>
 
 <main>
+  <!-- ============ 视图：首页（选类型） ============ -->
+  <section class="view on" id="v-home">
+    <div class="home-hero">
+      <h2><span>选择训练类型</span></h2>
+      <p><span>选一个拳种或门类，即可进入对应训练</span></p>
+    </div>
+    <div class="home-grid" id="homeGrid"></div>
+  </section>
+
   <!-- ============ 视图：动作库 ============ -->
-  <section class="view on" id="v-library">
+  <section class="view" id="v-library">
     <div class="card">
       <div class="card-h">
         <h2><span>分类</span></h2>
