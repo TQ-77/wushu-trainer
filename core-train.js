@@ -6,6 +6,7 @@ const T = {
   remain: 0, total: 0, endAt: 0, timer: null,
   sessionStart: 0, lastTick: null, finishedWorks: 0, totalWorks: 0
 };
+let lastFlowIdx = -1;
 
 function startSession(){
   if(!state.steps.length){ toast('从首页选择门类开始训练'); switchView('home'); return; }
@@ -15,6 +16,7 @@ function startSession(){
   T.finishedWorks = 0;
   T.i = -1; T.active = true; T.paused = false;
   T.sessionStart = Date.now();
+  lastFlowIdx = -1;
   switchView('train');
   goTo(0);
   startTimer();
@@ -201,23 +203,28 @@ function renderBrowse(){
   if(!b){ renderTrain(); return; }
   const meta = CARD_META[b.cat] || { icon:'🥋', label:b.cat };
   const all = state.acts.filter(a => (a.cat||'未分类')===b.cat);
+  const isRec = sub => (RECORD_SUBS[b.cat] || []).includes(sub);
   let head, body, topBtn, subCount;
 
   if(b.sub){
     const list = all.filter(a => (a.sub||'其他')===b.sub);
     subCount = list.length;
-    const collapsed = (b.sub === '单操基本功');
+    const collapsed = isRec(b.sub);
     head = meta.icon + ' ' + esc(meta.label) + ' · ' + esc(b.sub);
     body = '<div class="browse-list">' + (list.length ? list.map((a,i)=>browseRowHtml(a,i,collapsed)).join('') : '<div class="empty"><span>暂无动作</span></div>') + '</div>';
-    topBtn = '<button class="btn primary" data-action="start-sub" data-cat="' + esc(b.cat) + '" data-sub="' + esc(b.sub) + '"><span>训练此组</span></button>';
+    topBtn = isRec(b.sub)
+      ? '<span class="br-tag">记录查阅 · 不进入训练</span>'
+      : '<button class="btn primary" data-action="start-sub" data-cat="' + esc(b.cat) + '" data-sub="' + esc(b.sub) + '"><span>训练此组</span></button>';
   }else{
     const subs = subsOf(b.cat, all);
     subCount = all.length;
     head = meta.icon + ' ' + esc(meta.label);
+    const recordSubs = subs.filter(isRec);
+    const routineSubs = subs.filter(s => !isRec(s));
     let off = 0;
-    body = subs.map(sub => {
+    const groupHtml = sub => {
       const list = all.filter(a => (a.sub||'其他')===sub);
-      const readonly = (sub === '单操基本功');
+      const readonly = isRec(sub);
       const rows = list.map((a,i)=>browseRowHtml(a, off+i, readonly)).join('');
       off += list.length;
       const headBtn = readonly
@@ -226,8 +233,18 @@ function renderBrowse(){
       return '<div class="br-group">'
         + '<div class="br-group-head"><span>' + esc(sub) + '</span><span class="br-meta">' + list.length + ' 个</span>' + headBtn + '</div>'
         + '<div class="browse-list">' + rows + '</div></div>';
-    }).join('');
-    topBtn = '<button class="btn primary" data-action="start-cat" data-cat="' + esc(b.cat) + '"><span>开始训练本门类</span></button>';
+    };
+    const parts = [];
+    if(recordSubs.length){
+      parts.push('<div class="br-section-title">单式基本功 · 记录查阅</div>' + recordSubs.map(groupHtml).join(''));
+    }
+    if(routineSubs.length){
+      parts.push('<div class="br-section-title">套路 · 可训练</div>' + routineSubs.map(groupHtml).join(''));
+    }
+    body = parts.join('');
+    topBtn = routineSubs.length
+      ? '<button class="btn primary" data-action="start-cat" data-cat="' + esc(b.cat) + '"><span>开始训练本门类套路</span></button>'
+      : '';
   }
 
   box.innerHTML = '<div class="card"><div class="done-card">'
@@ -301,8 +318,23 @@ function renderTrain(){
   const pct = T.totalWorks ? (T.finishedWorks / T.totalWorks) * 100 : 0;
   const posInBlock = isRest ? 0 : T.steps.slice(0, T.i + 1).filter(s => s.kind === 'work' && s.blockNo === st.blockNo && s.round === st.round).length;
 
+  const flowItems = T.steps.map((s, i) => {
+    const cls = i === T.i ? 'cur' : (i < T.i ? 'done' : '');
+    const label = s.kind === 'rest' ? '休息 ' + s.seconds + ' 秒' : s.name;
+    const kind = s.kind === 'rest' ? '休息' : (s.timerOnly ? '计时' : '动作');
+    return '<button class="flow-item ' + cls + '" data-action="jump-step" data-index="' + i + '">'
+      + '<span class="flow-idx">' + (i + 1) + '</span>'
+      + '<span class="flow-label">' + esc(label) + '</span>'
+      + '<span class="flow-kind">' + kind + '</span></button>';
+  }).join('');
+  const flowHtml = '<aside class="flow-panel">'
+    + '<div class="flow-title">训练流程 · 共 ' + T.steps.length + ' 步</div>'
+    + '<div class="flow-list" id="flowList">' + flowItems + '</div>'
+    + '</aside>';
+
   $('#trainStage').innerHTML =
-    '<div class="player">'
+    '<div class="player-layout">'
+    + '<div class="player">'
     + '<div class="phase ' + (isRest ? 'rest' : 'work') + '"><span>' + phaseTxt + '</span></div>'
     + '<div class="ring-wrap">'
     +   '<svg viewBox="0 0 200 200">'
@@ -339,5 +371,16 @@ function renderTrain(){
     + '<div class="progress"><i style="width:' + pct + '%"></i></div>'
     + '<div class="progress-txt"><span>' + (timerOnly ? '已完成 ' + T.finishedWorks + ' / ' + T.totalWorks + ' 组' : '已完成 ' + T.finishedWorks + ' / ' + T.totalWorks + ' 个动作') + '</span></div>'
     + '<div class="kbd-hint"><span>空格 暂停/继续 · → 下一动 · ← 上一动 · Esc 结束</span></div>'
+    + '</div>'
+    + flowHtml
     + '</div>';
+  const prevList = $('#flowList');
+  const flowTop = prevList ? prevList.scrollTop : 0;
+  const list = $('#flowList');
+  if(list) list.scrollTop = flowTop;
+  if(T.i !== lastFlowIdx){
+    lastFlowIdx = T.i;
+    const cur = $('#flowList .flow-item.cur');
+    if(cur) cur.scrollIntoView({ block:'nearest' });
+  }
 }
