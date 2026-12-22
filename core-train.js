@@ -250,9 +250,20 @@ function renderBrowse(){
     const headBtn = readonly
       ? '<span class="br-tag">记录查阅</span>'
       : '<button class="btn sm ghost" data-action="start-sub" data-cat="' + esc(b.cat) + '" data-sub="' + esc(sub) + '"><span>训练此组</span></button>';
+    const addBtn = '<button class="mini" data-action="start-add" data-cat="' + esc(b.cat) + '" data-sub="' + esc(sub) + '"><span>＋ 添加</span></button>';
+    const adding = addingCat === b.cat && addingSub === sub;
+    const addRow = adding
+      ? '<div class="add-row">'
+        + '<input class="add-name" placeholder="动作名称" maxlength="20">'
+        + '<input class="add-val" type="number" min="1" step="1" value="40" title="次数／时长">'
+        + '<select class="add-unit"><option value="reps">次</option><option value="time">秒</option><option value="dist">米</option></select>'
+        + '<button class="btn primary sm" data-action="add-act" data-cat="' + esc(b.cat) + '" data-sub="' + esc(sub) + '"><span>添加</span></button>'
+        + '<button class="del" data-action="cancel-add" title="收起">×</button>'
+        + '</div>'
+      : '';
     return '<div class="br-group">'
-      + '<div class="br-group-head"><span>' + esc(sub) + '</span><span class="br-meta">' + list.length + ' 个</span>' + headBtn + '</div>'
-      + '<div class="browse-list">' + rows + '</div></div>';
+      + '<div class="br-group-head"><span>' + esc(sub) + '</span><span class="br-meta">' + list.length + ' 个</span><span class="br-head-actions">' + headBtn + addBtn + '</span></div>'
+      + '<div class="browse-list">' + addRow + rows + '</div></div>';
   };
   const body = listSubs.map(groupHtml).join('');
   const tail = b.sub ? ' · ' + esc(b.sub)
@@ -288,6 +299,8 @@ function renderTimerSetup(){
     + '<button class="btn ghost" data-action="back-home"><span>返回首页</span></button></div>'
     + '</div></div>';
 }
+
+function rerenderCurrent(){ if(browseSel){ renderBrowse(); } else { renderLibrary(); } }
 
 function renderTrain(){
   if(!T.active){
