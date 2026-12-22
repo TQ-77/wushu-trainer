@@ -32,7 +32,7 @@ function loadState(){
     });
     const cats = (Array.isArray(s.cats)? s.cats : []).map(remap);
     const sel = (Array.isArray(s.sel)? s.sel : DEFAULT_STATE.sel).map(remap);
-    const dropped = new Set(['一指顶墙踮脚马步蹲桩','后横','提胯合练单阳打','猛虎爬山大缠','顺步单提','扶猴','摇膀胯','穿林','抱肘、提肘','黑虎提伏虎式']);
+    const dropped = new Set(['一指顶墙踮脚马步蹲桩','后横','提胯合练单阳打','猛虎爬山大缠','顺步单提','扶猴','摇膀胯','穿林','抱肘、提肘','黑虎提伏虎式','盘怀（槐）']);
     const actsClean = acts.filter(a => !dropped.has(a.name));
     return {
       acts: actsClean,
