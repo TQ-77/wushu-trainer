@@ -16,7 +16,14 @@
 | --- | --- |
 | `index.html` | 页面结构 |
 | `style.css` | 样式 |
-| `core.js` | 数据与业务逻辑（含内置动作库） |
+| `data-state.js` | 常量、动作工厂函数、分组顺序 |
+| `preset-warm.js` / `preset-yc.js` / `preset-baji.js` / `preset-pile.js` | 热身 / 咏春 / 八极 / 桩功内置动作库 |
+| `data-load.js` | 默认状态、本地读取与保存 |
+| `core-util.js` | 工具函数、提示音、语音、视图切换 |
+| `core-lib.js` | 动作库渲染、增改动作、详情弹窗 |
+| `core-plan.js` | 排课分组、计划预览、导出 |
+| `core-train.js` | 训练播放器（计时环、语音、休息倒计时） |
+| `core-history.js` | 训练记录统计与展示 |
 | `ui.js` | 事件绑定与初始化 |
 
 ## 使用
