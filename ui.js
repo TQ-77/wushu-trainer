@@ -26,12 +26,12 @@ document.addEventListener('click', e => {
     case 'start-add': {
       addingCat = el.dataset.cat;
       addingSub = el.dataset.sub || null;
-      renderLibrary();
+      rerenderCurrent();
       const row = document.querySelector('.add-row');
       if(row) row.querySelector('.add-name').focus();
       break;
     }
-    case 'cancel-add': addingCat = null; addingSub = null; renderLibrary(); break;
+    case 'cancel-add': addingCat = null; addingSub = null; rerenderCurrent(); break;
     case 'add-act': addAction(el.dataset.cat, el.dataset.sub || '', el.closest('.add-row')); break;
     case 'open-detail': openDetail(el.dataset.id); break;
     case 'close-detail': closeDetail(); break;
