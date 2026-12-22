@@ -176,7 +176,11 @@ function sideNote(a){
   let n = String(a.note).trim();
   if(!n || n === a.sub || n === a.name) return '';
   if(a.sub && n.indexOf(a.sub + ' · ') === 0) n = n.slice(a.sub.length + 3).trim();
-  return n || '';
+  if(!n) return '';
+  // 纯次数区间（如 30~50 次）与分类标签（套路）不作为动作名旁注
+  if(/^[\d\s~～\-—\.]+(次|秒|个|组)?$/.test(n)) return '';
+  if(n === '套路') return '';
+  return n;
 }
 function browseRowHtml(a, i, collapsed){
   const unit = a.unit==='time' ? a.value+' 秒' : (a.unit==='dist' ? a.value+' 米' : a.value+' 次');
@@ -220,10 +224,11 @@ function renderBrowse(){
   if(b.group === 'menu'){
     const recN = all.filter(a => isRec(a.sub||'')).length;
     const rouN = all.length - recN;
+    const recTrainable = TRAINABLE_RECORD_CATS.includes(b.cat);
     const recBtn = recordSubs.length
       ? '<button class="hp-card" data-action="browse-group" data-cat="' + esc(b.cat) + '" data-group="record">'
         + '<span class="hp-card-title">' + esc(recLabel) + '</span>'
-        + '<span class="hp-card-sub">' + recN + ' 个动作 · 查阅</span></button>' : '';
+        + '<span class="hp-card-sub">' + recN + ' 个动作' + (recTrainable ? ' · 可训练' : ' · 查阅') + '</span></button>' : '';
     const rouBtn = routineSubs.length
       ? '<button class="hp-card" data-action="browse-group" data-cat="' + esc(b.cat) + '" data-group="routine">'
         + '<span class="hp-card-title">套路</span>'
@@ -240,7 +245,7 @@ function renderBrowse(){
   const listSubs = b.sub ? [b.sub] : (useRecord ? recordSubs : routineSubs);
   const groupHtml = sub => {
     const list = all.filter(a => (a.sub||'其他')===sub);
-    const readonly = isRec(sub);
+    const readonly = isRec(sub) && !TRAINABLE_RECORD_CATS.includes(b.cat);
     const rows = list.map((a,i)=>browseRowHtml(a,i,readonly)).join('');
     const headBtn = readonly
       ? '<span class="br-tag">记录查阅</span>'
@@ -255,12 +260,14 @@ function renderBrowse(){
   const head = meta.icon + ' ' + esc(meta.label) + tail;
   const topBtn = (b.group === 'routine' && routineSubs.length)
     ? '<button class="btn primary" data-action="start-cat" data-cat="' + esc(b.cat) + '"><span>开始训练本门类套路</span></button>' : '';
+  const recTrainBtn = (useRecord && TRAINABLE_RECORD_CATS.includes(b.cat) && recordSubs.length)
+    ? '<button class="btn primary" data-action="start-record" data-cat="' + esc(b.cat) + '"><span>开始训练</span></button>' : '';
   const backBtn = b.group ? '<button class="btn ghost" data-action="back-menu"><span>← 返回门类</span></button>' : '';
 
   box.innerHTML = '<div class="card"><div class="done-card">'
     + '<h2><span>' + head + '</span></h2>'
     + body
-    + '<div class="ctrl">' + topBtn + backBtn
+    + '<div class="ctrl">' + topBtn + recTrainBtn + backBtn
     + '<button class="btn ghost" data-action="back-home"><span>返回首页</span></button></div>'
     + '</div></div>';
 }
