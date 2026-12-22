@@ -30,12 +30,21 @@ function loadState(){
       if(b.sub === '套路' && (b.cat === '咏春拳动作库' || b.cat === '八极拳动作库')){
         b.sub = b.name;
       }
+      // 旧数据兼容：咏春单操由统称「单操基本功」按备注前缀还原为手法/防手/转马/攻手/肘法/攻防
+      if(b.cat === '咏春拳动作库' && (b.sub === '单操基本功' || !b.sub)){
+        const pref = (b.note || '').split(' · ')[0].trim();
+        if(['手法','防手','转马','攻手','肘法','攻防'].includes(pref)) b.sub = pref;
+      }
       return b;
     });
     const cats = (Array.isArray(s.cats)? s.cats : []).map(remap);
     const sel = (Array.isArray(s.sel)? s.sel : DEFAULT_STATE.sel).map(remap);
     const dropped = new Set(['一指顶墙踮脚马步蹲桩','后横','提胯合练单阳打','猛虎爬山大缠','顺步单提','扶猴','摇膀胯','穿林','抱肘、提肘','黑虎提伏虎式','盘怀（槐）']);
     const actsClean = acts.filter(a => !dropped.has(a.name));
+    // 按预设顺序重排（保证八极等动作先后顺序一致），用户新增动作附在末尾
+    const presetOrder = {};
+    DEFAULT_STATE.acts.forEach((x, idx) => { presetOrder[x.name] = idx; });
+    actsClean.sort((a, b) => (presetOrder[a.name] ?? 1e9) - (presetOrder[b.name] ?? 1e9));
     return {
       acts: actsClean,
       cats: cats,
