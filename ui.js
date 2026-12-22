@@ -53,6 +53,7 @@ document.addEventListener('click', e => {
     case 'start-cat': beginTraining([el.dataset.cat], null); break;
     case 'start-sub': beginTraining([el.dataset.cat], el.dataset.sub); break;
     case 'browse-sub': browseSub(el.dataset.cat, el.dataset.sub); break;
+    case 'jump-step': goTo(+el.dataset.index); break;
     case 'toggle-detail': {
       const row = el.closest('.browse-row');
       const d = row && row.querySelector('.br-detail');
