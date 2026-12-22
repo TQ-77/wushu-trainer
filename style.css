@@ -12,7 +12,7 @@
   --ok:#5f9e6e;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0}
+html,body{margin:0;padding:0;overflow-x:hidden}
 body{
   background:
     radial-gradient(1200px 600px at 15% -10%, #fbf3e0 0%, rgba(251,243,224,0) 60%),
@@ -367,4 +367,18 @@ body:has(#v-home.on) .tab.on span{color:#7e2a19}
   .plan-grid{gap:12px}
   .big-name{font-size:26px}
   .ctrl .btn{min-width:calc(50% - 5px);flex:1 1 auto}
+  .top{gap:8px;padding:10px 12px}
+  .card{padding:14px 12px}
+  .br-group-head{gap:8px}
+  .br-name{font-size:14px}
+  .meta-line{gap:8px}
+  .flow-panel{max-height:none}
+  .hdate{min-width:84px}
+  .hp-card-sub{font-size:12px}
+}
+@media(max-width:380px){
+  main{padding:10px}
+  .ctrl .btn{min-width:calc(50% - 4px);padding:11px 10px}
+  .br-row-toggle{gap:8px}
+  .flow-item{grid-template-columns:24px 1fr auto;gap:8px}
 }
