@@ -44,6 +44,23 @@ document.addEventListener('click', e => {
       closeDetail();
       save(); renderLibrary(); break;
     }
+    case 'pick-cat': {
+      state.sel = [el.dataset.cat];
+      save();
+      switchView('plan');
+      generate();
+      break;
+    }
+    case 'browse-cat': {
+      viewCat = el.dataset.cat;
+      switchView('library');
+      break;
+    }
+    case 'back-home': {
+      viewCat = null;
+      switchView('home');
+      break;
+    }
     case 'only-cat': {
       state.sel = [el.dataset.cat];
       save();
@@ -190,6 +207,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* 初始化 */
+renderHome();
 renderLibrary();
 renderPlanPanel();
 renderTrain();
