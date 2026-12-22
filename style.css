@@ -1,4 +1,4 @@
-/* 武术训练排课器 · 样式 */
+/* 练拳记 · 样式 */
 :root{
   --ink:#f2e8d3;
   --panel:#fbf5e8;
@@ -307,33 +307,34 @@ main{padding:clamp(14px,3vw,28px);max-width:1120px;margin:0 auto}
   color:#3a2c1e;
 }
 .hp-wrap{max-width:430px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.hp-brand{display:flex;flex-direction:column;align-items:center;gap:9px;margin:0 0 2px}
 .hp-seal{
-  width:72px;height:72px;margin:0 auto;border-radius:16px;
+  width:62px;height:62px;border-radius:14px;
   background:linear-gradient(160deg,#b8402a,#8f2d1d);
   display:flex;align-items:center;justify-content:center;
   box-shadow:0 8px 22px rgba(150,50,30,.35), inset 0 0 0 1px rgba(255,255,255,.08);
 }
-.hp-seal span{font-family:"Noto Serif SC",serif;font-weight:900;font-size:40px;color:#f7ece6;line-height:1}
-.hp-title{text-align:center;font-size:30px;color:#2b211a;letter-spacing:.1em;margin:2px 0 0}
-.hp-sub{text-align:center;color:#8a7a63;font-size:13px;margin:0}
+.hp-seal span{font-family:"Noto Serif SC",serif;font-weight:900;font-size:34px;color:#f7ece6;line-height:1}
+.hp-title{text-align:center;font-family:"Noto Serif SC",serif;font-weight:900;font-size:34px;color:#2b211a;letter-spacing:.14em;margin:0}
+.hp-sub{text-align:center;color:#8a7a63;font-size:12.5px;margin:0;letter-spacing:.08em}
 .hp-primary{
-  display:flex;flex-direction:column;gap:7px;align-items:center;text-align:center;
+  display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;
   background:linear-gradient(160deg,#b8402a,#9d3521);
-  border:1px solid #7e2a19;border-radius:18px;padding:24px 18px;
+  border:1px solid #7e2a19;border-radius:16px;padding:18px 16px;
   color:#fff8f2;box-shadow:0 10px 26px rgba(160,55,32,.3);cursor:pointer;
 }
 .hp-primary:hover{filter:brightness(1.05)}
-.hp-primary-title{font-family:"Noto Serif SC",serif;font-weight:700;font-size:22px;letter-spacing:.14em}
+.hp-primary-title{font-family:"Noto Serif SC",serif;font-weight:700;font-size:21px;letter-spacing:.14em}
 .hp-primary-sub{font-size:12.5px;color:#f3d9c8}
-.hp-list{display:flex;flex-direction:column;gap:14px}
+.hp-list{display:flex;flex-direction:column;gap:12px}
 .hp-card{
-  display:flex;flex-direction:column;gap:5px;align-items:center;text-align:center;
-  background:#f6eedb;border:1px solid #c9a86a;border-radius:16px;padding:18px 16px;
+  display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;
+  background:#f6eedb;border:1px solid #c9a86a;border-radius:14px;padding:14px 14px;
   color:#3a2c1e;transition:.16s;cursor:pointer;
 }
 .hp-card:hover{background:#fbf3e2;border-color:#b9925a;transform:translateY(-2px)}
-.hp-card-title{font-family:"Noto Serif SC",serif;font-weight:700;font-size:18px}
-.hp-card-sub{font-size:12.5px;color:#8a7a63}
+.hp-card-title{font-family:"Noto Serif SC",serif;font-weight:700;font-size:17px}
+.hp-card-sub{font-size:12px;color:#8a7a63}
 .hp-back{
   align-self:flex-start;background:transparent;border:0;color:#8a5a3a;font-size:13.5px;
   cursor:pointer;padding:4px 2px;display:inline-flex;align-items:center;gap:5px;
