@@ -180,7 +180,8 @@ function browseRowHtml(a, i, collapsed){
     if(a.intro) detail.push(a.intro);
     return '<div class="browse-row br-collapsed">'
       + '<button class="br-row-toggle" data-action="toggle-detail">'
-      + '<span class="br-name">' + (i+1) + '. ' + esc(a.name) + '</span>'
+      + '<span class="br-idx">' + (i+1) + '</span>'
+      + '<span class="br-name">' + esc(a.name) + '</span>'
       + '<span class="br-meta">' + esc(m.join(' · ')) + '</span>'
       + '<span class="br-chev">▸</span></button>'
       + (detail.length ? '<div class="br-detail" hidden>' + detail.map(x => '<div class="br-intro"><span>' + esc(x) + '</span></div>').join('') + '</div>' : '')
@@ -188,7 +189,7 @@ function browseRowHtml(a, i, collapsed){
   }
   if(a.note) m.push(a.note);
   return '<div class="browse-row">'
-    + '<div class="br-head"><span class="br-name">' + (i+1) + '. ' + esc(a.name) + '</span>'
+    + '<div class="br-head"><span class="br-idx">' + (i+1) + '</span><span class="br-name">' + esc(a.name) + '</span>'
     + '<span class="br-meta">' + esc(m.join(' · ')) + '</span></div>'
     + (a.intro ? '<div class="br-intro"><span>' + esc(a.intro) + '</span></div>' : '')
     + '</div>';
