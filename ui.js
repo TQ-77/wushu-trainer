@@ -2,6 +2,7 @@
    事件
    ========================================================== */
 document.addEventListener('click', e => {
+  if(e.target.id === 'detailMask'){ closeDetail(); return; }
   const tab = e.target.closest('.tab');
   if(tab){ switchView(tab.dataset.view); return; }
 
@@ -31,10 +32,15 @@ document.addEventListener('click', e => {
     }
     case 'cancel-add': addingCat = null; renderLibrary(); break;
     case 'add-act': addAction(el.dataset.cat, el.closest('.add-row')); break;
+    case 'open-detail': openDetail(el.dataset.id); break;
+    case 'close-detail': closeDetail(); break;
     case 'del-act': {
       const id = el.dataset.id;
+      const a = state.acts.find(x => x.id === id);
+      if(a && !confirm('删除动作「' + a.name + '」？')) return;
       state.acts = state.acts.filter(a => a.id !== id);
       state.steps = [];
+      closeDetail();
       save(); renderLibrary(); break;
     }
     case 'only-cat': {
@@ -72,16 +78,26 @@ document.addEventListener('click', e => {
 
     case 'load-warmup': {
       const names = new Set(state.acts.map(a => a.name));
-      PRESET_WARM.forEach(a => { if(!names.has(a.name)) state.acts.push(A(a.name, a.cat, a.unit, a.value, a.note, a.est)); });
+      PRESET_WARM.forEach(a => { if(!names.has(a.name)) state.acts.push(A(a.name, a.cat, a.unit, a.value, a.note, a.est, a.intro)); });
       save(); renderLibrary(); toast('已载入热身综合 20 个动作'); break;
     }
     case 'load-basic': {
       const names = new Set(state.acts.map(a => a.name));
-      PRESET_BASIC.forEach(a => { if(!names.has(a.name)) state.acts.push(A(a.name, a.cat, a.unit, a.value, a.note, a.est)); });
+      PRESET_BASIC.forEach(a => { if(!names.has(a.name)) state.acts.push(A(a.name, a.cat, a.unit, a.value, a.note, a.est, a.intro)); });
       save(); renderLibrary(); toast('已载入咏春基本功 ' + PRESET_BASIC.length + ' 个动作'); break;
     }
+    case 'load-baji': {
+      const names = new Set(state.acts.map(a => a.name));
+      PRESET_BAJI.forEach(a => { if(!names.has(a.name)) state.acts.push(A(a.name, a.cat, a.unit, a.value, a.note, a.est, a.intro)); });
+      save(); renderLibrary(); toast('已载入八极单操 ' + PRESET_BAJI.length + ' 式'); break;
+    }
+    case 'load-pile': {
+      const names = new Set(state.acts.map(a => a.name));
+      PRESET_PILE.forEach(a => { if(!names.has(a.name)) state.acts.push(A(a.name, a.cat, a.unit, a.value, a.note, a.est, a.intro)); });
+      save(); renderLibrary(); toast('已载入桩功 ' + PRESET_PILE.length + ' 项'); break;
+    }
     case 'restore-all': {
-      state.acts = PRESET_WARM.concat(PRESET_BASIC).map(a => A(a.name, a.cat, a.unit, a.value, a.note, a.est));
+      state.acts = PRESET_WARM.concat(PRESET_BASIC, PRESET_BAJI, PRESET_PILE).map(a => A(a.name, a.cat, a.unit, a.value, a.note, a.est, a.intro));
       state.cats = []; addingCat = null;
       state.steps = [];
       save(); renderLibrary(); toast('已恢复示例动作'); break;
@@ -109,13 +125,17 @@ document.addEventListener('click', e => {
 
 document.addEventListener('change', e => {
   const t = e.target;
-  if(t.classList.contains('cat-sel') || t.classList.contains('name-edit') || t.classList.contains('val-edit') || t.classList.contains('unit-sel')){
+  if(t.classList.contains('cat-sel') || t.classList.contains('name-edit') || t.classList.contains('val-edit') || t.classList.contains('unit-sel') || t.classList.contains('note-edit') || t.classList.contains('intro-edit')){
     const a = state.acts.find(x => x.id === t.dataset.id);
     if(!a) return;
     if(t.classList.contains('name-edit')){
       const v = t.value.trim();
       if(!v){ toast('名称不能空着'); t.value = a.name; return; }
       a.name = v;
+    }else if(t.classList.contains('note-edit')){
+      a.note = t.value.trim();
+    }else if(t.classList.contains('intro-edit')){
+      a.intro = t.value.trim();
     }else if(t.classList.contains('val-edit')){
       const v = Math.max(1, Math.round((+t.value) || 0));
       if(!(+t.value)){ t.value = a.value; return; }
@@ -130,6 +150,7 @@ document.addEventListener('change', e => {
     state.steps = [];
     save();
     renderLibrary();
+    if(a.intro) renderDetailBody(a);
     toast('已更新「' + a.name + '」');
     return;
   }
@@ -148,6 +169,7 @@ document.addEventListener('input', e => {
 });
 
 document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && !$('#detailMask').hidden){ closeDetail(); return; }
   if(e.key === 'Enter' && e.target.classList.contains('add-name')){
     e.preventDefault();
     const row = e.target.closest('.add-row');
