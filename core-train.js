@@ -240,8 +240,6 @@ function renderBrowse(){
       + '<div class="browse-list">' + rows + '</div></div>';
   };
   const body = listSubs.map(groupHtml).join('');
-  const groupActs = all.filter(a => listSubs.includes(a.sub||''));
-  const subCount = groupActs.length;
   const tail = b.sub ? ' · ' + esc(b.sub)
     : (b.group === 'record' ? ' · ' + esc(recTail) : (b.group === 'routine' ? ' · 套路' : ''));
   const head = meta.icon + ' ' + esc(meta.label) + tail;
@@ -251,7 +249,6 @@ function renderBrowse(){
 
   box.innerHTML = '<div class="card"><div class="done-card">'
     + '<h2><span>' + head + '</span></h2>'
-    + '<p><span>共 ' + subCount + ' 个动作 · 先看安排，再点击开始训练</span></p>'
     + body
     + '<div class="ctrl">' + topBtn + backBtn
     + '<button class="btn ghost" data-action="back-home"><span>返回首页</span></button></div>'
