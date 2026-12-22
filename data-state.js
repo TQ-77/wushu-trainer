@@ -27,3 +27,6 @@ const RECORD_SUBS = {
   '八极拳动作库': ['单操基本功']
 };
 function isRecordAct(a){ return (RECORD_SUBS[a.cat] || []).includes(a.sub || ''); }
+/* 查阅组中仍可真正开练的门类（散式基本功进入训练流程，仅练散式各组） */
+const TRAINABLE_RECORD_CATS = ['咏春拳动作库'];
+function isTrainableRecord(a){ return TRAINABLE_RECORD_CATS.includes(a.cat) && isRecordAct(a); }
