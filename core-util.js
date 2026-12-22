@@ -133,9 +133,7 @@ function renderHome(){
   if(!menuCat){
     // 一级：题名 + 大按钮（全部）+ 门类卡片 + 记录入口
     html += '<div class="hp-brand">'
-      + '<div class="hp-seal"><span>拳</span></div>'
       + '<h1 class="hp-title">练拳记</h1>'
-      + '<p class="hp-sub">拳 · 桩 · 每日功课</p>'
       + '</div>';
     html += '<button class="hp-primary" data-action="start-all">'
       + '<span class="hp-primary-title">开始训练</span>'
