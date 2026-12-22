@@ -44,30 +44,12 @@ document.addEventListener('click', e => {
       closeDetail();
       save(); renderLibrary(); break;
     }
-    case 'pick-cat': {
-      state.sel = [el.dataset.cat];
-      save();
-      switchView('plan');
-      generate();
-      break;
-    }
-    case 'browse-cat': {
-      viewCat = el.dataset.cat;
-      switchView('library');
-      break;
-    }
-    case 'back-home': {
-      viewCat = null;
-      switchView('home');
-      break;
-    }
-    case 'only-cat': {
-      state.sel = [el.dataset.cat];
-      save();
-      switchView('plan');
-      generate();
-      break;
-    }
+    case 'start-all': beginTraining(catsOf(), null); break;
+    case 'open-cat': menuCat = el.dataset.cat; switchView('home'); break;
+    case 'start-cat': beginTraining([el.dataset.cat], null); break;
+    case 'start-sub': beginTraining([el.dataset.cat], el.dataset.sub); break;
+    case 'back-home': menuCat = null; switchView('home'); break;
+    case 'to-train': switchView('train'); break;
     case 'toggle-cat': {
       const c = el.dataset.cat;
       state.sel = state.sel.includes(c) ? state.sel.filter(x => x !== c) : state.sel.concat([c]);
@@ -132,7 +114,7 @@ document.addEventListener('click', e => {
     case 'prev': prevStep(); break;
     case 'stop': stopSession(); break;
     case 'restart': startSession(); break;
-    case 'to-plan': switchView('plan'); break;
+    case 'to-plan': switchView('home'); break;
     case 'to-history': switchView('history'); break;
     case 'clear-history': {
       if(!confirm('清空全部训练记录？')) return;
@@ -208,6 +190,4 @@ document.addEventListener('keydown', e => {
 
 /* 初始化 */
 renderHome();
-renderLibrary();
-renderPlanPanel();
 renderTrain();
