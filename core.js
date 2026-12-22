@@ -2,10 +2,10 @@
    数据层
    ========================================================== */
 const STORE_KEY = 'wushu_trainer_v2';
-const CAT_ORDER = ['热身','压腿','踢腿','手法','防手','转马','攻手','肘法','攻防','体能','器械','其他'];
+const CAT_ORDER = ['热身','压腿','踢腿','手法','防手','转马','攻手','肘法','攻防','体能','桩功','八极单操','器械','其他'];
 
-function A(name, cat, unit, value, note, est){
-  return { id: 'a_' + Math.random().toString(36).slice(2,8), name, cat, unit, value, note: note||'', est: est||0 };
+function A(name, cat, unit, value, note, est, intro){
+  return { id: 'a_' + Math.random().toString(36).slice(2,8), name, cat, unit, value, note: note||'', est: est||0, intro: intro||'' };
 }
 
 /* 热身综合（来自 热身综合.xlsx） */
@@ -76,8 +76,49 @@ const PRESET_BASIC = [
   A('膀手蝴蝶掌','攻防','reps',40,'30~50 次',45)
 ];
 
+/* 八极拳单操（两份手录综合整理） */
+const PRESET_BAJI = [
+  A('上步撑锤','八极单操','reps',40,'跟提步、搓提步、丁步、上步',60,'拉弓蓄劲，四步递进上步；上步跺碾闯，马步沉坠；前拳撑出，后手回拉，头顶脚踩，练十字劲，沉坠合一，忌耸肩浮身。迎门直撑，击胸面。'),
+  A('上步撑掌','八极单操','reps',40,'跟提步、搓提步、丁步、上步',60,'步法同撑锤，四步递进；掌根撑出，后手回拉贴身，腰胯催劲，马步坐实，出手沉脆，忌飘掌。'),
+  A('穿抱扣顶','八极单操','reps',40,'穿抱＋扣顶',45,'穿手探入，裹抱收合，随即扣肘顶出；腰胯同步拧转，肘不离肋，进身贴靠，穿—抱—顶连贯成劲。'),
+  A('项锤','八极单操','reps',40,'',40,'顶头竖项，沉肩坠肘，借腰胯拧转直顶打出；头项与手锤同向相合，马步沉实，近身短打。'),
+  A('膀胯','八极单操','reps',40,'斜胯、拽胯、膀胯；拉弓式：前手劈、后手砸、抱手拧身、变脸摆头、胯打、马步坐胯',45,'拉弓式蓄势：前手劈截、后手反砸；抱手裹身，拧腰转胯，变脸摆头护中门；斜胯、拽胯催劲，马步坐胯下沉，以肩横靠、胯打为核心，属近身靠劲。'),
+  A('后横','八极单操','reps',40,'',40,'回身横拦横打，臂膊横向抡拦，腰胯拧转带横劲；步法随转身扣稳，防侧面来手，横截中带反击。'),
+  A('圈抱','八极单操','reps',40,'',40,'双臂划弧圈拦，胸前裹合抱收，腰胯催劲，马步沉身；圈为引、抱为合，练缠丝裹劲，圈化来手后抱控身臂，为靠摔、顶打铺路。'),
+  A('搓提','八极单操','reps',40,'抱搓提',40,'抱手中带搓提劲，臂腕搓擦而上，提膝护裆，贴身短促；搓是摩擦刁捋，提是向上拎拿，两劲合一。'),
+  A('黑虎提伏虎式','八极单操','reps',40,'黑虎提＋伏虎式',40,'先黑虎提：抓拿提拎、低头沉肩；接伏虎式：俯身压按、两手按伏，马步低沉；一提一伏，上下合劲，连贯不断。'),
+  A('降龙式','八极单操','reps',40,'',40,'压按降龙，两手下压前推，身腰下沉、臀胯坐坠；对手来高势即按伏压低，劲走下盘，守中带动。'),
+  A('抽别子挂塔','八极单操','reps',40,'抽别子＋挂塔；挂步掌、崩肘',45,'抽别子：别腿扣步、抽身让击；挂塔：臂上挂架，接挂步掌、崩肘；腿别步挂，手上挂架崩肘，远近衔接。'),
+  A('攉打顶肘','八极单操','reps',40,'攉打＋顶肘；量天地—翻打—攉打—单仪顶',45,'量天地：大开展架，上下开合，拉开门户、蓄势；翻打：臂膊翻抡横摆截击；攉打：摆臂挎拦、翻打而出；单仪顶：扣肘顶出，单臂顶进。由开到合，落于肘顶。'),
+  A('提胯合练单阳打','八极单操','reps',40,'',40,'提胯与单阳打合一：胯提腰拧，单拳单向打出，另一手收护；提胯送劲，拳胯同向，侧身单阳直击，步稳拳沉。'),
+  A('猛虎爬山大缠','八极单操','reps',40,'猛虎爬山＋大缠、大折缰；远打折缰，近打扒',45,'猛虎爬山：俯身探进、搂抓上提；大缠：臂臂缠裹；大折缰为远打拉开牵拽，近打则用扒靠。远打折缰，近打扒身，缠裹中带搂抱。'),
+  A('顺步单提','八极单操','reps',40,'',40,'顺步同肩同脚，单手提拎上挑；提劲由腰胯起，步随身进，手出一条线，贴身刁拿上提。'),
+  A('扶猴','八极单操','reps',40,'',40,'身法低活，如猴扶枝：手按扶撑架，步点轻快，身形紧凑起伏；练低势的灵活转换与扶手护架。'),
+  A('摇膀胯','八极单操','reps',40,'',40,'膀胯连环摇动，肩胯左右开合催劲，腰为轴、膀胯随动；肩胯合一，靠劲先由摇松而出，为膀靠、胯打蓄力。'),
+  A('盘怀（槐）','八极单操','reps',40,'',40,'两手在胸前盘绕怀抱，肘护心口，腰胯收合；圈抱贴身，盘守中门，练怀中缠裹、起落收放。'),
+  A('穿林','八极单操','reps',40,'',40,'身法穿进如入林，两手分拨左右，步身连续穿插；拨挡开路，身位钻闪，练连续穿进中的护架与进身。'),
+  A('抱肘、提肘','八极单操','reps',40,'抱肘、提肘',40,'抱肘：双臂裹抱、肘收贴身；提肘：肘尖上提顶出。先抱后提，肘不离肋，贴身短顶。')
+];
+
+/* 桩功（站桩 / 卧桩 / 动桩 / 收功） */
+const PRESET_PILE = [
+  A('两仪桩','桩功','time',180,'站桩 · 对拉撑拔',180,'左手在胸肌下沿，掌根下按；右手上翻，掌根顶天，左右手裹抱。肘向外由肩顶射，方向都是 45 度，肘尖与膝盖相同；肘与肘尖一条横线，肘与膝一条竖线。顶：头顶力、舌顶、肩落力、胯落力、腿支撑力、大腿向外撑圆小腿往里、脚的支撑力，对拉发力。脚面正踩大地，不外翻（膝盖外翻、开裆），不内扣（夹裆），不后仰（脚跟受力多），不前倾（前脚掌受力多）。圆：怀里圆、裆圆、腋下圆。桩不是死的，呼吸在调深呼吸，身体也在微调；要找到肱三头肌的撑拔劲儿。千斤坠、落胯沉劲，头顶顶劲。'),
+  A('十字悬指桩','桩功','time',180,'弓步 · 每边 3 分钟',180,'弓步站立，前脚掌略内扣，后脚朝斜前方平行；后膝关节蹬直或微屈。身体前倾，头肩背呈斜直线，腰椎外顶。弓步膝关节不过踝关节，过踝关节也压迫膝盖。松肩，肘伸直，立腕回拉，要有拉伸感，十指。一边站三分钟，坚持的时候就是在长功力。收功放松时踮脚跟站起，再下甩双臂。'),
+  A('双搬手','桩功','reps',40,'马步 · 双扳手—双撑手',40,'马步，双扳手—双撑手，劳宫朝前，十指相对。吸气：小指领，螺旋回收由掌变拳，回收摒气；吐气：旋转外撑。'),
+  A('剑指桩','桩功','reps',40,'马步 · 箭指',40,'马步，箭指旋腕朝腰内走，肘朝外顶。'),
+  A('悬肢贯指桩','桩功','time',120,'抵墙马步 · 脚跟抬起',120,'脚间距 ≥ 肩距，单独食指抵墙蹲马步，脚跟抬起。'),
+  A('罗汉卧桩（罗汉功）','桩功','reps',30,'卧桩 · 关节支撑力',30,'①双手拳卧撑；②单臂卧桩——单手拳支撑展体；③拳式铁牛耕地。皆为训练关节支撑力。'),
+  A('靠墙马步蹲桩','桩功','time',120,'铁板凳功 · 强肾壮体桩 · 靠墙马步',120,'背靠墙静蹲，腰脊贴实墙面，马步下沉，重心稳固，静持练下盘与腰胯，强腿壮肾；屈膝角度量力而行。'),
+  A('一指顶墙踮脚马步蹲桩','桩功','time',120,'练踝关节 · 一指抵墙 · 踮脚马步',120,'马步蹲身，单指轻抵墙维持平衡，脚跟抬起、前脚掌承重，专门锻炼踝关节力量与稳定性。'),
+  A('缠丝功（铁臂功）','桩功','reps',40,'身侧掌/拳缠丝',40,'身侧掌缠丝——身侧拳缠丝，练骨增劲。'),
+  A('开合内桩功（混元桩）','桩功','time',180,'马步 · 内抱 · 慢呼吸',180,'蹲马步（可微蹲，练入静，命门外凸）；手前抱，劳宫穴相对。吸气开，呼气合；鼻吸气鼻呼气，越慢越好。'),
+  A('海底捞月（动桩）','桩功','time',120,'动桩 · 一分钟下、一分钟起',120,'脚与肩同宽，两脚正向平行，手平举于肩，肘微屈；手向下抓，撑起手掌，义在劳宫穴，一分钟下；蹲到底，翻手上捞，一分钟起。'),
+  A('踮脚桩','桩功','reps',40,'练架子 · 脚踝',40,'练一路架子、蹲架子，练脚踝。'),
+  A('收功及放松','桩功','reps',50,'收功 · 拍打放松',50,'深呼吸收功；快速高抬腿 30 个；拍打后腰肾俞穴，重点膝盖后方委中穴，后膝从上往下拍打到脚踝，密度大、力度逐渐增大；大腿内侧拍打一直到脚踝（拍打血海穴、足三阴交）；捶打足三里穴可缓解肩膀疼痛、小腿胀及不适；拍丹田拍后腰，震后脚跟并擤气，总计 50 下。')
+];
+
 const DEFAULT_STATE = {
-  acts: PRESET_WARM.concat(PRESET_BASIC),
+  acts: PRESET_WARM.concat(PRESET_BASIC, PRESET_BAJI, PRESET_PILE),
   cats: [],
   sel: ['热身','压腿','踢腿'],
   cfg: { block:4, rounds:1, rest:45, group:'cat', estimate:true },
@@ -120,7 +161,7 @@ function save(){
    ========================================================== */
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
-function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function esc(s){ return String(s).replace(/[&<>"]'/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function mmss(sec){
   sec = Math.max(0, Math.round(sec));
   const m = Math.floor(sec/60), s = sec%60;
@@ -272,16 +313,16 @@ function renderLibrary(){
 
     html += '<div class="act-rows">';
     list.forEach(a => {
-      html += '<div class="act-row">'
-        + '<input class="name-edit" data-id="' + a.id + '" value="' + esc(a.name) + '" maxlength="20" title="点击可改名">'
-        + '<input class="val-edit" type="number" min="1" step="1" data-id="' + a.id + '" value="' + a.value + '" title="次数／时长，可直接改">'
-        + '<select class="unit-sel" data-id="' + a.id + '" title="单位">'
-        +   ['reps','time','dist'].map(u => '<option value="' + u + '"' + (a.unit === u ? ' selected' : '') + '>' + unitName(u) + '</option>').join('')
-        + '</select>'
-        + '<select class="cat-sel" data-id="' + a.id + '" title="修改分类">'
-        +   cats.map(c => '<option value="' + esc(c) + '"' + (c === a.cat ? ' selected' : '') + '>' + esc(c) + '</option>').join('')
-        + '</select>'
-        + '<button class="del" data-action="del-act" data-id="' + a.id + '" title="删除">×</button>'
+      html += '<div class="act-row" data-action="open-detail" data-id="' + a.id + '">'
+        + '<span class="act-main">'
+        +   '<span class="act-name">' + esc(a.name) + '</span>'
+        +   (a.note ? '<span class="act-sub">' + esc(a.note) + '</span>' : '')
+        + '</span>'
+        + '<span class="act-right">'
+        +   (a.intro ? '<span class="meta-chip">要点</span>' : '')
+        +   '<span class="act-meta">' + esc(unitLabel(a)) + '</span>'
+        +   '<span class="chev">›</span>'
+        + '</span>'
         + '</div>';
     });
     html += '</div></div>';
@@ -317,6 +358,36 @@ function addAction(cat, row){
   if(next) next.focus();
   toast('已添加「' + name + '」');
 }
+
+function renderDetailBody(a){
+  const cats = catsOf();
+  $('#detailBody').innerHTML =
+    '<label class="field"><span>动作名称</span><input class="name-edit" data-id="' + a.id + '" value="' + esc(a.name) + '" maxlength="20"></label>'
+    + '<label class="field"><span>组合／步型</span><input class="note-edit" data-id="' + a.id + '" value="' + esc(a.note) + '" maxlength="60" placeholder="如：穿抱＋扣顶"></label>'
+    + '<div class="setting">'
+    +   '<label class="field"><span>次数／时长</span><input class="val-edit" type="number" min="1" step="1" data-id="' + a.id + '" value="' + a.value + '"></label>'
+    +   '<label class="field"><span>单位</span><select class="unit-sel" data-id="' + a.id + '">'
+    +     ['reps','time','dist'].map(u => '<option value="' + u + '"' + (a.unit === u ? ' selected' : '') + '>' + unitName(u) + '</option>').join('')
+    +   '</select></label>'
+    +   '<label class="field"><span>所属分类</span><select class="cat-sel" data-id="' + a.id + '">'
+    +     cats.map(c => '<option value="' + esc(c) + '"' + (c === a.cat ? ' selected' : '') + '>' + esc(c) + '</option>').join('')
+    +   '</select></label>'
+    + '</div>'
+    + '<label class="field"><span>要点介绍</span><textarea class="intro-edit" data-id="' + a.id + '" rows="5" placeholder="填写这个动作的要领、劲路、用法">' + esc(a.intro) + '</textarea></label>'
+    + '<div class="row-actions">'
+    +   '<button class="btn danger" data-action="del-act" data-id="' + a.id + '">删除此动作</button>'
+    +   '<button class="btn ghost" data-action="close-detail">关闭</button>'
+    + '</div>';
+}
+
+function openDetail(id){
+  const a = state.acts.find(x => x.id === id);
+  if(!a) return;
+  renderDetailBody(a);
+  $('#detailMask').hidden = false;
+}
+
+function closeDetail(){ $('#detailMask').hidden = true; }
 
 
 /* ==========================================================
