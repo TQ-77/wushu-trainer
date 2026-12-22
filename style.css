@@ -306,7 +306,7 @@ main{padding:clamp(14px,3vw,28px);max-width:1120px;margin:0 auto}
   min-height: calc(100vh - 64px);
   color:#3a2c1e;
 }
-.hp-wrap{max-width:430px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.hp-wrap{max-width:330px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
 .hp-brand{display:flex;flex-direction:column;align-items:center;gap:9px;margin:0 0 2px}
 .hp-title{text-align:center;font-family:"Zhi Mang Xing","Noto Serif SC","Songti SC",serif;font-weight:400;font-size:54px;color:#2b211a;letter-spacing:.12em;margin:0}
 .hp-primary{
@@ -323,7 +323,7 @@ main{padding:clamp(14px,3vw,28px);max-width:1120px;margin:0 auto}
   display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;
   background:#f6eedb;border:1px solid #c9a86a;border-radius:14px;padding:13px 14px;
   color:#3a2c1e;transition:.16s;cursor:pointer;
-  max-width:320px;align-self:center;width:100%;
+  width:100%;
 }
 .hp-card:hover{background:#fbf3e2;border-color:#b9925a;transform:translateY(-2px)}
 .hp-card-title{font-family:"Noto Serif SC",serif;font-weight:700;font-size:17px}
@@ -368,6 +368,9 @@ body:has(#v-home.on) .tab.on span{color:#7e2a19}
   .meta-line{gap:8px}
   .flow-panel{max-height:none}
   .hdate{min-width:84px}
+  .hp-wrap{gap:14px;max-width:100%}
+  .hp-list{gap:10px}
+  .hp-card{width:100%;padding:12px 13px}
   .hp-card-sub{font-size:12px}
 }
 @media(max-width:380px){
