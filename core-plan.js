@@ -35,7 +35,8 @@ function estimateStep(a){
 
 function buildSteps(){
   const cfg = state.cfg;
-  let pool = state.acts.filter(a => state.sel.includes(a.cat) && !isRecordAct(a));
+  let pool = state.acts.filter(a => state.sel.includes(a.cat) && (!isRecordAct(a) || isTrainableRecord(a)));
+  if(state.recordOnly) pool = pool.filter(a => isRecordAct(a));
   if(state.subFilter) pool = pool.filter(a => (a.sub||'其他') === state.subFilter);
   if(!pool.length) return null;
 
