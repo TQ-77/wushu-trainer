@@ -10,119 +10,26 @@
 <body>
 
 <header class="top">
-  <div class="brand">
-    <div class="seal"><span>武</span></div>
-    <div class="brand-txt">
-      <h1><span>武术训练排课器</span></h1>
-      <p><span>自建分类 · 自动分组 · 组间休息</span></p>
-    </div>
-  </div>
   <nav class="tabs">
     <button class="tab on" data-view="home"><span>首页</span></button>
-    <button class="tab" data-view="library"><span>动作库</span></button>
-    <button class="tab" data-view="plan"><span>排课</span></button>
     <button class="tab" data-view="train"><span>训练</span></button>
     <button class="tab" data-view="history"><span>记录</span></button>
   </nav>
 </header>
 
 <main>
-  <!-- ============ 视图：首页（选类型） ============ -->
   <section class="view on" id="v-home">
-    <div class="home-hero">
-      <h2><span>选择训练类型</span></h2>
-      <p><span>选一个拳种或门类，即可进入对应训练</span></p>
-    </div>
-    <div class="home-grid" id="homeGrid"></div>
-  </section>
-
-  <!-- ============ 视图：动作库 ============ -->
-  <section class="view" id="v-library">
-    <div class="card">
-      <div class="card-h">
-        <h2><span>分类</span></h2>
-        <span class="hint"><span>先建分类，再到下面的分类里逐个添加动作；动作的次数／时长点开就能改，秒数请填数字（2 分钟填 120）</span></span>
-      </div>
-      <div class="newcat-row">
-        <input id="newCatName" maxlength="12" placeholder="新分类名称，例如：器械、八极小架">
-        <button class="btn primary" data-action="create-cat"><span>创建分类</span></button>
-      </div>
-      <div class="cat-tags" id="catTags"></div>
-      <div class="row-actions">
-        <button class="btn ghost" data-action="load-warmup"><span>载入热身动作库</span></button>
-        <button class="btn ghost" data-action="load-basic"><span>载入咏春拳动作库</span></button>
-        <button class="btn ghost" data-action="load-baji"><span>载入八极拳动作库</span></button>
-        <button class="btn ghost" data-action="load-pile"><span>载入桩功</span></button>
-        <button class="btn ghost" data-action="restore-all"><span>恢复示例</span></button>
-        <button class="btn ghost danger" data-action="clear-all"><span>清空动作库</span></button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-h">
-        <h2><span>动作库</span></h2>
-        <span class="count-chip" id="actCount"><span>0 个动作</span></span>
-        <input class="search" id="search" placeholder="搜索动作名">
-      </div>
-      <div id="actList"></div>
+    <div class="hp-wrap">
+      <div class="hp-seal"><span>武</span></div>
+      <h2 class="hp-title"><span>武术训练排课器</span></h2>
+      <p class="hp-sub"><span>热身 · 咏春 · 八极 · 桩功 · 分组训练</span></p>
+      <div class="hp-list" id="homeGrid"></div>
+      <p class="hp-footer"><span>动作与训练记录仅保存在本机浏览器</span></p>
     </div>
   </section>
-
-  <!-- ============ 视图：排课 ============ -->
-  <section class="view" id="v-plan">
-    <div class="plan-grid">
-      <div>
-        <div class="card">
-          <div class="card-h"><h2><span>选择分类</span></h2><span class="hint" id="selCount"></span></div>
-          <div class="chips" id="catChips"></div>
-          <div class="row-actions" style="margin-top:10px">
-            <button class="mini" data-action="sel-all"><span>全选</span></button>
-            <button class="mini" data-action="sel-none"><span>清空</span></button>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-h"><h2><span>分组参数</span></h2></div>
-          <div class="setting">
-            <label class="field"><span>每组动作数</span><input type="number" id="cfgBlock" min="1" max="12" value="4"></label>
-            <label class="field"><span>循环轮数</span><input type="number" id="cfgRounds" min="1" max="8" value="1"></label>
-            <label class="field"><span>组间休息（秒）</span><input type="number" id="cfgRest" min="0" max="300" step="5" value="45"></label>
-            <label class="field"><span>分组方式</span>
-              <select id="cfgGroup">
-                <option value="cat">同分类归为一组</option>
-                <option value="mix">顺序切块（混合）</option>
-                <option value="shuffle">打乱后切块</option>
-              </select>
-            </label>
-            <label class="check wide"><input type="checkbox" id="cfgEstimate" checked><span>计次动作按预估时长自动倒计时（不勾则手动点完成）</span></label>
-          </div>
-          <div class="row-actions">
-            <button class="btn primary" data-action="generate"><span>生成训练计划</span></button>
-          </div>
-          <div class="quick">
-            <button class="mini" data-action="quick-warm"><span>热身全套</span></button>
-            <button class="mini" data-action="quick-yc"><span>咏春全套</span></button>
-            <button class="mini" data-action="quick-fight"><span>咏春攻防</span></button>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-h">
-          <h2><span>训练计划</span></h2>
-          <span class="hint" id="planHint"></span>
-        </div>
-        <div id="planPreview"><div class="empty"><span>选好分类与参数，点「生成训练计划」</span></div></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ 视图：训练 ============ -->
   <section class="view" id="v-train">
-    <div id="trainStage"><div class="card"><div class="empty"><span>还没有训练计划，先去「排课」生成一份。</span></div></div></div>
+    <div id="trainStage"><div class="card"><div class="empty"><span>从首页选择门类开始训练。</span></div></div></div>
   </section>
-
-  <!-- ============ 视图：记录 ============ -->
   <section class="view" id="v-history">
     <div class="card">
       <div class="card-h"><h2><span>训练记录</span></h2><span class="hint"><span>只存在本机浏览器里</span></span></div>
@@ -143,7 +50,6 @@
     <div id="detailBody"></div>
   </div>
 </div>
-
 
 <script src="data-state.js"></script>
 <script src="preset-warm.js"></script>
