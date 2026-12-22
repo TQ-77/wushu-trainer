@@ -8,7 +8,7 @@ const T = {
 };
 
 function startSession(){
-  if(!state.steps.length){ toast('先去「排课」生成训练计划'); switchView('plan'); return; }
+  if(!state.steps.length){ toast('从首页选择门类开始训练'); switchView('home'); return; }
   stopTimer();
   T.steps = state.steps;
   T.totalWorks = T.steps.filter(s => s.kind === 'work').length;
@@ -156,14 +156,14 @@ function renderDone(works, seconds, completed){
     + '<div class="ctrl">'
     +   '<button class="btn primary" data-action="restart"><span>再来一遍</span></button>'
     +   '<button class="btn ghost" data-action="to-history"><span>查看记录</span></button>'
-    +   '<button class="btn ghost" data-action="to-plan"><span>重新排课</span></button>'
+    +   '<button class="btn ghost" data-action="back-home"><span>返回首页</span></button>'
     + '</div></div></div>';
 }
 
 function renderTrain(){
   if(!T.active){
     if(!state.steps.length){
-      $('#trainStage').innerHTML = '<div class="card"><div class="empty"><span>还没有训练计划，先去「排课」生成一份。</span></div></div>';
+      $('#trainStage').innerHTML = '<div class="card"><div class="empty"><span>从首页选择门类开始训练。</span></div></div>';
       return;
     }
     // 有计划但未开始
@@ -173,7 +173,7 @@ function renderTrain(){
       + '<h2><span>准备开始</span></h2>'
       + '<p><span>共 ' + works + ' 个动作 · ' + blocks + ' 组 · 预计 ' + Math.round(totalSeconds(state.steps)/60) + ' 分钟</span></p>'
       + '<div class="ctrl"><button class="btn primary" data-action="start"><span>开始训练</span></button>'
-      + '<button class="btn ghost" data-action="to-plan"><span>调整计划</span></button></div>'
+      + '<button class="btn ghost" data-action="back-home"><span>返回首页</span></button></div>'
       + '<div class="kbd-hint"><span>空格 暂停/继续 · → 下一动 · ← 上一动 · Esc 结束</span></div>'
       + '</div></div>';
     return;
@@ -224,9 +224,10 @@ function renderTrain(){
     + '<div class="meta-line">'
     +   '<span>' + (isRest ? '第 ' + st.blockNo + ' 组之后' : '第 ' + st.blockNo + ' 组 · 第 ' + posInBlock + ' 个') + '</span>'
     +   (st.rounds>1 && !isRest ? '<span>第 ' + st.round + '/' + st.rounds + ' 轮</span>' : '')
-    +   (!isRest && st.cat ? '<span>' + esc(st.cat) + '</span>' : '')
+    +   (!isRest && st.cat ? '<span>' + esc(catLabel(st.cat)) + '</span>' : '')
     +   (!isRest && st.note ? '<span>' + esc(st.note) + '</span>' : '')
     + '</div>'
+    + (!isRest && st.intro ? '<div class="act-intro"><span>' + esc(st.intro) + '</span></div>' : '')
     + '<div class="next-up"><span>下一个：</span><b><span>' + (next ? esc(next.kind === 'rest' ? '休息 ' + next.seconds + ' 秒' : next.name) : '结束') + '</span></b></div>'
     + '<div class="ctrl">'
     +   '<button class="btn ghost" data-action="prev"><span>上一动</span></button>'
