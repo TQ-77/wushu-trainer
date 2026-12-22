@@ -3,7 +3,7 @@
    ========================================================== */
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
-function esc(s){ return String(s).replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function mmss(sec){
   sec = Math.max(0, Math.round(sec));
   const m = Math.floor(sec/60), s = sec%60;
@@ -88,50 +88,80 @@ function speak(text){
    视图切换
    ========================================================== */
 let currentView = 'home';
-let viewCat = null;   // 动作库当前浏览的分类（null = 全部）
+let menuCat = null;   // 首页二级菜单当前分类（null = 一级）
+let viewCat = null;   // 遗留动作库浏览分类（已无入口，保留以防休眠代码引用）
 function switchView(v){
   currentView = v;
   $$('.tab').forEach(t => t.classList.toggle('on', t.dataset.view === v));
   $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
   if(v === 'home') renderHome();
-  if(v === 'library') renderLibrary();
-  if(v === 'plan') renderPlanPanel();
   if(v === 'train') renderTrain();
   if(v === 'history') renderHistory();
   window.scrollTo({top:0, behavior:'smooth'});
 }
 
 /* ==========================================================
-   首页（选类型）
+   首页（两级菜单）
    ========================================================== */
 const CARD_META = {
-  '热身动作库': { icon:'🔥', tag:'活动关节 · 踢腿 · 协调体能', accent:'#e08a3a' },
-  '咏春拳动作库': { icon:'✋', tag:'单操基本功 · 套路', accent:'#3a8f7a' },
-  '八极拳动作库': { icon:'✊', tag:'单操基本功 · 套路', accent:'#c2462c' },
-  '桩功': { icon:'🧘', tag:'站桩 · 卧桩 · 动桩 · 收功', accent:'#7a6fc2' }
+  '热身动作库': { icon:'🔥', tag:'活动关节 · 踢腿 · 协调体能', label:'热身训练' },
+  '咏春拳动作库': { icon:'✋', tag:'单操基本功 · 套路', label:'咏春拳训练' },
+  '八极拳动作库': { icon:'✊', tag:'单操基本功 · 套路', label:'八极拳训练' },
+  '桩功': { icon:'🧘', tag:'站桩 · 卧桩 · 动桩 · 收功', label:'桩功训练' }
 };
+function catLabel(cat){ return (CARD_META[cat] && CARD_META[cat].label) || cat; }
+
+function beginTraining(cats, sub){
+  state.sel = cats.slice();
+  state.subFilter = sub || null;
+  const r = buildSteps();
+  if(!r){ toast('该门类暂无可训练动作'); return; }
+  state.steps = r.steps;
+  save();
+  startSession();
+}
 
 function renderHome(){
-  const cats = catsOf();
   const grid = $('#homeGrid');
+  const cats = catsOf();
   let html = '';
-  cats.forEach(cat => {
-    const list = state.acts.filter(a => (a.cat||'未分类') === cat);
-    const meta = CARD_META[cat] || { icon:'🥋', tag:'', accent:'#c9a86a' };
-    const subs = subsOf(cat, list);
-    const subTxt = subs.length ? subs.join(' · ') : meta.tag;
-    html += '<div class="home-card" style="--acc:' + meta.accent + '">'
-      + '<div class="hc-top">'
-      +   '<div class="hc-icon">' + meta.icon + '</div>'
-      +   '<div class="hc-meta"><span class="hc-title">' + esc(cat) + '</span>'
-      +   '<span class="hc-sub">' + esc(subTxt) + '</span></div>'
-      +   '<span class="hc-n">' + list.length + ' 个动作</span>'
-      + '</div>'
-      + '<div class="hc-actions">'
-      +   '<button class="btn primary sm" data-action="pick-cat" data-cat="' + esc(cat) + '"><span>开始训练</span></button>'
-      +   '<button class="btn ghost sm" data-action="browse-cat" data-cat="' + esc(cat) + '"><span>查看动作</span></button>'
-      + '</div></div>';
-  });
-  if(!html) html = '<div class="empty"><span>动作库为空，先到「动作库」里添加分类和动作</span></div>';
+
+  if(!menuCat){
+    // 一级：大按钮（全部）+ 门类卡片 + 记录入口
+    html += '<button class="hp-primary" data-action="start-all">'
+      + '<span class="hp-primary-title">开始训练</span>'
+      + '<span class="hp-primary-sub">全部门类 · 自动分组 · 组间休息</span></button>';
+
+    cats.forEach(cat => {
+      const list = state.acts.filter(a => (a.cat||'未分类') === cat);
+      const meta = CARD_META[cat] || { icon:'🥋', tag:'', label:cat };
+      const subs = subsOf(cat, list);
+      const subTxt = (subs.length ? subs.join(' · ') : meta.tag) + ' · ' + list.length + ' 个动作';
+      html += '<button class="hp-card" data-action="open-cat" data-cat="' + esc(cat) + '">'
+        + '<span class="hp-card-title">' + meta.icon + ' ' + esc(meta.label) + '</span>'
+        + '<span class="hp-card-sub">' + esc(subTxt) + '</span></button>';
+    });
+
+    html += '<button class="hp-card" data-action="to-history">'
+      + '<span class="hp-card-title">📋 训练记录</span>'
+      + '<span class="hp-card-sub">历次训练时间、动作与用时</span></button>';
+  }else{
+    // 二级：某门类内部分组
+    const list = state.acts.filter(a => (a.cat||'未分类') === menuCat);
+    const meta = CARD_META[menuCat] || { icon:'🥋', label:menuCat };
+    const subs = subsOf(menuCat, list);
+    html += '<button class="hp-back" data-action="back-home"><span>← 返回门类</span></button>';
+    html += '<h3 class="hp-group-title">' + meta.icon + ' ' + esc(meta.label) + '</h3>';
+    html += '<button class="hp-card" data-action="start-cat" data-cat="' + esc(menuCat) + '">'
+      + '<span class="hp-card-title">全部' + esc(meta.label) + '</span>'
+      + '<span class="hp-card-sub">共 ' + list.length + ' 个动作</span></button>';
+    subs.forEach(sub => {
+      const n = list.filter(a => (a.sub||'其他') === sub).length;
+      html += '<button class="hp-card" data-action="start-sub" data-cat="' + esc(menuCat) + '" data-sub="' + esc(sub) + '">'
+        + '<span class="hp-card-title">' + esc(sub) + '</span>'
+        + '<span class="hp-card-sub">' + n + ' 个动作</span></button>';
+    });
+  }
+  if(!html) html = '<div class="empty"><span>动作库为空</span></div>';
   grid.innerHTML = html;
 }
