@@ -172,27 +172,25 @@ function browseSub(cat, sub){
 }
 
 function browseRowHtml(a, i, collapsed){
-  const m = [];
-  if(a.unit==='time') m.push(a.value+' 秒');
-  else if(a.unit==='dist') m.push(a.value+' 米');
-  else m.push(a.value+' 次');
+  const unit = a.unit==='time' ? a.value+' 秒' : (a.unit==='dist' ? a.value+' 米' : a.value+' 次');
+  const note = a.note ? '<span class="br-note">' + esc(a.note) + '</span>' : '';
   if(collapsed){
-    const detail = [];
-    if(a.note) detail.push(a.note);
-    if(a.intro) detail.push(a.intro);
+    const detail = a.intro
+      ? '<div class="br-detail" hidden><div class="br-intro"><span>' + esc(a.intro) + '</span></div></div>'
+      : '';
     return '<div class="browse-row br-collapsed">'
       + '<button class="br-row-toggle" data-action="toggle-detail">'
       + '<span class="br-idx">' + (i+1) + '</span>'
       + '<span class="br-name">' + esc(a.name) + '</span>'
-      + '<span class="br-meta">' + esc(m.join(' · ')) + '</span>'
+      + '<span class="br-meta">' + esc(unit) + '</span>'
+      + note
       + '<span class="br-chev">▸</span></button>'
-      + (detail.length ? '<div class="br-detail" hidden>' + detail.map(x => '<div class="br-intro"><span>' + esc(x) + '</span></div>').join('') + '</div>' : '')
+      + detail
       + '</div>';
   }
-  if(a.note) m.push(a.note);
   return '<div class="browse-row">'
     + '<div class="br-head"><span class="br-idx">' + (i+1) + '</span><span class="br-name">' + esc(a.name) + '</span>'
-    + '<span class="br-meta">' + esc(m.join(' · ')) + '</span></div>'
+    + '<span class="br-meta">' + esc(unit) + '</span></div>'
     + (a.intro ? '<div class="br-intro"><span>' + esc(a.intro) + '</span></div>' : '')
     + '</div>';
 }
