@@ -130,11 +130,12 @@ function endSession(completed){
   stopTimer();
   if(works > 0){
     const done = T.steps.filter(s=>s.kind==='work').slice(0, T.i+1);
-    const cats = Array.from(new Set(done.map(s => s.cat)));
+    const timerOnly = done.length ? done[0].timerOnly : false;
+    const cats = timerOnly ? [] : Array.from(new Set(done.map(s => s.cat)));
     const names = done.map(s => s.name);
     state.history.unshift({
       ts: Date.now(), seconds: seconds, works: works, total: T.totalWorks,
-      cats: cats, names: names, completed: !!completed
+      cats: cats, names: names, completed: !!completed, timerOnly: timerOnly
     });
     state.history = state.history.slice(0, 60);
     save();
@@ -145,11 +146,12 @@ function endSession(completed){
 
 function renderDone(works, seconds, completed){
   const stage = $('#trainStage');
+  const timerOnly = T.steps.length && T.steps[0].timerOnly;
   stage.innerHTML = '<div class="card"><div class="done-card">'
     + '<h2><span>' + (completed ? '训练完成' : '本次训练已结束') + '</span></h2>'
     + '<p><span>' + (completed ? '收功，喝口水。' : '已保存本次进度。') + '</span></p>'
     + '<div class="done-stats">'
-    +   '<div><b>' + works + '</b><span>完成动作</span></div>'
+    +   '<div><b>' + works + '</b><span>' + (timerOnly ? '完成组数' : '完成动作') + '</span></div>'
     +   '<div><b>' + mmss(seconds) + '</b><span>用时</span></div>'
     +   '<div><b>' + Math.round(seconds/60) + '</b><span>分钟</span></div>'
     + '</div>'
@@ -160,10 +162,92 @@ function renderDone(works, seconds, completed){
     + '</div></div></div>';
 }
 
+function browseSub(cat, sub){
+  state.timerMode = false;
+  browseSel = { cat: cat, sub: sub };
+  switchView('train');
+  renderBrowse();
+}
+
+function browseRowHtml(a, i){
+  const m = [];
+  if(a.unit==='time') m.push(a.value+' 秒');
+  else if(a.unit==='dist') m.push(a.value+' 米');
+  else m.push(a.value+' 次');
+  if(a.note) m.push(a.note);
+  return '<div class="browse-row">'
+    + '<div class="br-head"><span class="br-name">' + (i+1) + '. ' + esc(a.name) + '</span>'
+    + '<span class="br-meta">' + esc(m.join(' · ')) + '</span></div>'
+    + (a.intro ? '<div class="br-intro"><span>' + esc(a.intro) + '</span></div>' : '')
+    + '</div>';
+}
+
+function renderBrowse(){
+  const b = browseSel;
+  const box = $('#trainStage');
+  if(!b){ renderTrain(); return; }
+  const meta = CARD_META[b.cat] || { icon:'🥋', label:b.cat };
+  const all = state.acts.filter(a => (a.cat||'未分类')===b.cat);
+  let head, body, topBtn, subCount;
+
+  if(b.sub){
+    const list = all.filter(a => (a.sub||'其他')===b.sub);
+    subCount = list.length;
+    head = meta.icon + ' ' + esc(meta.label) + ' · ' + esc(b.sub);
+    body = '<div class="browse-list">' + (list.length ? list.map((a,i)=>browseRowHtml(a,i)).join('') : '<div class="empty"><span>暂无动作</span></div>') + '</div>';
+    topBtn = '<button class="btn primary" data-action="start-sub" data-cat="' + esc(b.cat) + '" data-sub="' + esc(b.sub) + '"><span>训练此组</span></button>';
+  }else{
+    const subs = subsOf(b.cat, all);
+    subCount = all.length;
+    head = meta.icon + ' ' + esc(meta.label);
+    let off = 0;
+    body = subs.map(sub => {
+      const list = all.filter(a => (a.sub||'其他')===sub);
+      const rows = list.map((a,i)=>browseRowHtml(a, off+i)).join('');
+      off += list.length;
+      const readonly = (sub === '单操基本功');
+      const headBtn = readonly
+        ? '<span class="br-tag">记录查阅</span>'
+        : '<button class="btn sm ghost" data-action="start-sub" data-cat="' + esc(b.cat) + '" data-sub="' + esc(sub) + '"><span>训练此组</span></button>';
+      return '<div class="br-group">'
+        + '<div class="br-group-head"><span>' + esc(sub) + '</span><span class="br-meta">' + list.length + ' 个</span>' + headBtn + '</div>'
+        + '<div class="browse-list">' + rows + '</div></div>';
+    }).join('');
+    topBtn = '<button class="btn primary" data-action="start-cat" data-cat="' + esc(b.cat) + '"><span>开始训练本门类</span></button>';
+  }
+
+  box.innerHTML = '<div class="card"><div class="done-card">'
+    + '<h2><span>' + head + '</span></h2>'
+    + '<p><span>共 ' + subCount + ' 个动作 · 先看安排，再点击开始训练</span></p>'
+    + body
+    + '<div class="ctrl">' + topBtn
+    + '<button class="btn ghost" data-action="back-home"><span>返回首页</span></button></div>'
+    + '</div></div>';
+}
+
+function renderTimerSetup(){
+  const t = state.timer;
+  const totalMin = Math.round(t.mins * t.groups + t.rest * Math.max(0, t.groups - 1) / 60);
+  $('#trainStage').innerHTML = '<div class="card"><div class="done-card">'
+    + '<h2><span>纯计时训练</span></h2>'
+    + '<p><span>不指定具体动作，按所选分钟与分组循环倒计时</span></p>'
+    + '<div class="timer-fields">'
+    + '<label class="field"><span>每组时长（分钟）</span><input id="tMins" type="number" min="1" step="1" value="' + esc(t.mins) + '"></label>'
+    + '<label class="field"><span>组数（分组）</span><input id="tGroups" type="number" min="1" step="1" value="' + esc(t.groups) + '"></label>'
+    + '<label class="field"><span>组间休息（秒）</span><input id="tRest" type="number" min="0" step="5" value="' + esc(t.rest) + '"></label>'
+    + '</div>'
+    + '<p class="timer-total"><span id="timerTotal">约 ' + totalMin + ' 分钟 · ' + t.groups + ' 组</span></p>'
+    + '<div class="ctrl"><button class="btn primary" data-action="start-timer"><span>开始计时</span></button>'
+    + '<button class="btn ghost" data-action="back-home"><span>返回首页</span></button></div>'
+    + '</div></div>';
+}
+
 function renderTrain(){
   if(!T.active){
+    if(browseSel){ renderBrowse(); return; }
     if(!state.steps.length){
-      $('#trainStage').innerHTML = '<div class="card"><div class="empty"><span>从首页选择门类开始训练。</span></div></div>';
+      if(state.timerMode){ renderTimerSetup(); }
+      else{ $('#trainStage').innerHTML = '<div class="card"><div class="empty"><span>从首页选择门类开始训练。</span></div></div>'; }
       return;
     }
     // 有计划但未开始
@@ -186,7 +270,8 @@ function renderTrain(){
   }
   const isRest = st.kind === 'rest';
   const manual = !isRest && st.seconds === 0;
-  const phaseTxt = isRest ? '组间休息' : (manual ? '计次完成' : '训练中');
+  const timerOnly = !isRest && !!st.timerOnly;
+  const phaseTxt = isRest ? '组间休息' : (timerOnly ? '计时中' : (manual ? '计次完成' : '训练中'));
   const next = T.steps[T.i + 1];
 
   let clockTxt, unitTxt;
@@ -222,13 +307,13 @@ function renderTrain(){
     + '</div>'
     + '<div class="big-name"><span>' + esc(isRest ? '休 息' : st.name) + '</span></div>'
     + '<div class="meta-line">'
-    +   '<span>' + (isRest ? '第 ' + st.blockNo + ' 组之后' : '第 ' + st.blockNo + ' 组 · 第 ' + posInBlock + ' 个') + '</span>'
+    +   '<span>' + (isRest ? '第 ' + st.blockNo + ' 组之后' : (timerOnly ? '第 ' + st.blockNo + ' 组' : '第 ' + st.blockNo + ' 组 · 第 ' + posInBlock + ' 个')) + '</span>'
     +   (st.rounds>1 && !isRest ? '<span>第 ' + st.round + '/' + st.rounds + ' 轮</span>' : '')
     +   (!isRest && st.cat ? '<span>' + esc(catLabel(st.cat)) + '</span>' : '')
     +   (!isRest && st.note ? '<span>' + esc(st.note) + '</span>' : '')
     + '</div>'
     + (!isRest && st.intro ? '<div class="act-intro"><span>' + esc(st.intro) + '</span></div>' : '')
-    + '<div class="next-up"><span>下一个：</span><b><span>' + (next ? esc(next.kind === 'rest' ? '休息 ' + next.seconds + ' 秒' : next.name) : '结束') + '</span></b></div>'
+    + '<div class="next-up"><span>' + (timerOnly ? '下一组：' : '下一个：') + '</span><b><span>' + (next ? esc(next.kind === 'rest' ? '休息 ' + next.seconds + ' 秒' : next.name) : '结束') + '</span></b></div>'
     + '<div class="ctrl">'
     +   '<button class="btn ghost" data-action="prev"><span>上一动</span></button>'
     +   (manual
@@ -238,7 +323,7 @@ function renderTrain(){
     +   '<button class="btn ghost" data-action="stop"><span>结束</span></button>'
     + '</div>'
     + '<div class="progress"><i style="width:' + pct + '%"></i></div>'
-    + '<div class="progress-txt"><span>已完成 ' + T.finishedWorks + ' / ' + T.totalWorks + ' 个动作</span></div>'
+    + '<div class="progress-txt"><span>' + (timerOnly ? '已完成 ' + T.finishedWorks + ' / ' + T.totalWorks + ' 组' : '已完成 ' + T.finishedWorks + ' / ' + T.totalWorks + ' 个动作') + '</span></div>'
     + '<div class="kbd-hint"><span>空格 暂停/继续 · → 下一动 · ← 上一动 · Esc 结束</span></div>'
     + '</div>';
 }
