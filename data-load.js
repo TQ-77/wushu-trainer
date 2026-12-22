@@ -22,7 +22,7 @@ function loadState(){
     const acts = (Array.isArray(s.acts)? s.acts : DEFAULT_STATE.acts).map(a => {
       if(!a) return a;
       let b = Object.assign({}, a, { cat: remap(a.cat), sub: a.sub || '' });
-      if(typeof a.name === 'string' && a.name.indexOf('锤') !== -1 && b.cat === '咏春拳动作库'){
+      if(typeof a.name === 'string' && a.name.indexOf('锤') !== -1){
         renamed = true;
         b.name = a.name.split('锤').join('捶');
       }
