@@ -53,6 +53,14 @@ document.addEventListener('click', e => {
     case 'start-cat': beginTraining([el.dataset.cat], null); break;
     case 'start-sub': beginTraining([el.dataset.cat], el.dataset.sub); break;
     case 'browse-sub': browseSub(el.dataset.cat, el.dataset.sub); break;
+    case 'toggle-detail': {
+      const row = el.closest('.browse-row');
+      const d = row && row.querySelector('.br-detail');
+      const chev = row && row.querySelector('.br-chev');
+      if(d) d.hidden = !d.hidden;
+      if(chev) chev.textContent = (d && !d.hidden) ? '▾' : '▸';
+      break;
+    }
     case 'back-cat': { if(browseSel && browseSel.sub){ browseSel = { cat:browseSel.cat, sub:null }; switchView('train'); } else { browseSel = null; menuCat = null; switchView('home'); } break; }
     case 'back-home': browseSel = null; menuCat = null; switchView('home'); break;
     case 'to-train': switchView('train'); break;
