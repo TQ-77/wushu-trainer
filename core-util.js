@@ -89,6 +89,7 @@ function speak(text){
    ========================================================== */
 let currentView = 'home';
 let menuCat = null;   // 首页二级菜单当前分类（null = 一级）
+let browseSel = null; // 查阅中的动作分组 {cat, sub}
 let viewCat = null;   // 遗留动作库浏览分类（已无入口，保留以防休眠代码引用）
 function switchView(v){
   currentView = v;
@@ -112,6 +113,7 @@ const CARD_META = {
 function catLabel(cat){ return (CARD_META[cat] && CARD_META[cat].label) || cat; }
 
 function beginTraining(cats, sub){
+  state.timerMode = false;
   state.sel = cats.slice();
   state.subFilter = sub || null;
   const r = buildSteps();
@@ -130,7 +132,7 @@ function renderHome(){
     // 一级：大按钮（全部）+ 门类卡片 + 记录入口
     html += '<button class="hp-primary" data-action="start-all">'
       + '<span class="hp-primary-title">开始训练</span>'
-      + '<span class="hp-primary-sub">全部门类 · 自动分组 · 组间休息</span></button>';
+      + '<span class="hp-primary-sub">纯计时 · 可选每组分钟与分组 · 组间休息</span></button>';
 
     cats.forEach(cat => {
       const list = state.acts.filter(a => (a.cat||'未分类') === cat);
@@ -152,14 +154,12 @@ function renderHome(){
     const subs = subsOf(menuCat, list);
     html += '<button class="hp-back" data-action="back-home"><span>← 返回门类</span></button>';
     html += '<h3 class="hp-group-title">' + meta.icon + ' ' + esc(meta.label) + '</h3>';
-    html += '<button class="hp-card" data-action="start-cat" data-cat="' + esc(menuCat) + '">'
-      + '<span class="hp-card-title">全部' + esc(meta.label) + '</span>'
-      + '<span class="hp-card-sub">共 ' + list.length + ' 个动作</span></button>';
     subs.forEach(sub => {
       const n = list.filter(a => (a.sub||'其他') === sub).length;
-      html += '<button class="hp-card" data-action="start-sub" data-cat="' + esc(menuCat) + '" data-sub="' + esc(sub) + '">'
+      const browse = (sub === '单操基本功');
+      html += '<button class="hp-card" data-action="' + (browse ? 'browse-sub' : 'start-sub') + '" data-cat="' + esc(menuCat) + '" data-sub="' + esc(sub) + '">'
         + '<span class="hp-card-title">' + esc(sub) + '</span>'
-        + '<span class="hp-card-sub">' + n + ' 个动作</span></button>';
+        + '<span class="hp-card-sub">' + n + ' 个动作' + (browse ? ' · 查阅' : '') + '</span></button>';
     });
   }
   if(!html) html = '<div class="empty"><span>动作库为空</span></div>';

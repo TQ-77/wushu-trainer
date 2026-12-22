@@ -3,6 +3,8 @@ const DEFAULT_STATE = {
   cats: [],
   sel: ['热身动作库'],
   cfg: { block:4, rounds:1, rest:45, group:'cat', estimate:true },
+  timer: { mins:3, groups:3, rest:30 },
+  timerMode: false,
   steps: [],
   history: []
 };
@@ -39,6 +41,8 @@ function loadState(){
       cats: cats,
       sel: sel,
       cfg: Object.assign({}, DEFAULT_STATE.cfg, s.cfg||{}),
+      timer: Object.assign({}, DEFAULT_STATE.timer, s.timer||{}),
+      timerMode: !!s.timerMode,
       steps: renamed? [] : (Array.isArray(s.steps)? s.steps : []),
       history: Array.isArray(s.history)? s.history : []
     };
