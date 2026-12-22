@@ -62,6 +62,7 @@ document.addEventListener('click', e => {
     case 'back-menu': if(browseSel){ browseSel = { cat: browseSel.cat, group: 'menu' }; } switchView('train'); break;
     case 'start-cat': beginTraining([el.dataset.cat], null); break;
     case 'start-sub': beginTraining([el.dataset.cat], el.dataset.sub); break;
+    case 'start-record': beginTraining([el.dataset.cat], null, { recordOnly: true }); break;
     case 'browse-sub': browseSub(el.dataset.cat, el.dataset.sub); break;
     case 'jump-step': goTo(+el.dataset.index); break;
     case 'toggle-detail': {
