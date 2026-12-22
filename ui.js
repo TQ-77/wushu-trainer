@@ -49,7 +49,17 @@ document.addEventListener('click', e => {
       const r = buildTimerSteps();
       state.steps = r.steps; save(); startSession(); break;
     }
-    case 'open-cat': menuCat = null; browseSel = { cat: el.dataset.cat, sub: null }; switchView('train'); break;
+    case 'open-cat': {
+      menuCat = null;
+      const cat = el.dataset.cat;
+      const list = state.acts.filter(a => (a.cat||'未分类')===cat);
+      const hasRecord = (RECORD_SUBS[cat]||[]).some(s => list.some(a => (a.sub||'其他')===s));
+      const hasRoutine = list.some(a => !(RECORD_SUBS[cat]||[]).includes(a.sub||''));
+      browseSel = { cat: cat, sub: null, group: (hasRecord && hasRoutine) ? 'menu' : null };
+      switchView('train'); break;
+    }
+    case 'browse-group': browseSel = { cat: el.dataset.cat, group: el.dataset.group }; switchView('train'); break;
+    case 'back-menu': if(browseSel){ browseSel = { cat: browseSel.cat, group: 'menu' }; } switchView('train'); break;
     case 'start-cat': beginTraining([el.dataset.cat], null); break;
     case 'start-sub': beginTraining([el.dataset.cat], el.dataset.sub); break;
     case 'browse-sub': browseSub(el.dataset.cat, el.dataset.sub); break;
