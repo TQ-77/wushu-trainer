@@ -3,7 +3,7 @@
    ========================================================== */
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
-function esc(s){ return String(s).replace(/[&<>"]'/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function mmss(sec){
   sec = Math.max(0, Math.round(sec));
   const m = Math.floor(sec/60), s = sec%60;
@@ -114,6 +114,7 @@ function catLabel(cat){ return (CARD_META[cat] && CARD_META[cat].label) || cat; 
 
 function beginTraining(cats, sub){
   state.timerMode = false;
+  browseSel = null;
   state.sel = cats.slice();
   state.subFilter = sub || null;
   const r = buildSteps();
