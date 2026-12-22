@@ -3,7 +3,7 @@
    ========================================================== */
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
-function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function esc(s){ return String(s).replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function mmss(sec){
   sec = Math.max(0, Math.round(sec));
   const m = Math.floor(sec/60), s = sec%60;
@@ -139,8 +139,7 @@ function renderHome(){
     cats.forEach(cat => {
       const list = state.acts.filter(a => (a.cat||'未分类') === cat);
       const meta = CARD_META[cat] || { icon:'🥋', tag:'', label:cat };
-      const subs = subsOf(cat, list);
-      const subTxt = (subs.length ? subs.join(' · ') : meta.tag) + ' · ' + list.length + ' 个动作';
+      const subTxt = (meta.tag || '') + ' · ' + list.length + ' 个动作';
       html += '<button class="hp-card" data-action="open-cat" data-cat="' + esc(cat) + '">'
         + '<span class="hp-card-title">' + meta.icon + ' ' + esc(meta.label) + '</span>'
         + '<span class="hp-card-sub">' + esc(subTxt) + '</span></button>';
