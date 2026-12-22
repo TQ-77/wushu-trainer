@@ -22,10 +22,11 @@ function loadState(){
     const acts = (Array.isArray(s.acts)? s.acts : DEFAULT_STATE.acts).map(a => {
       if(!a) return a;
       let b = Object.assign({}, a, { cat: remap(a.cat), sub: a.sub || '' });
-      if(typeof a.name === 'string' && a.name.indexOf('锤') !== -1){
+      if(typeof a.name === 'string' && a.name.indexOf('锤') !== -1 && b.cat === '咏春拳动作库'){
         renamed = true;
         b.name = a.name.split('锤').join('捶');
       }
+      if(b.name === '顺步单提') b.name = '顺步掸提';
       // 旧数据兼容：套路动作的二级分组由统称「套路」改为各套路名
       if(b.sub === '套路' && (b.cat === '咏春拳动作库' || b.cat === '八极拳动作库')){
         b.sub = b.name;
@@ -42,14 +43,18 @@ function loadState(){
     });
     const cats = (Array.isArray(s.cats)? s.cats : []).map(remap);
     const sel = (Array.isArray(s.sel)? s.sel : DEFAULT_STATE.sel).map(remap);
-    const dropped = new Set(['一指顶墙踮脚马步蹲桩','后横','提胯合练单阳打','猛虎爬山大缠','顺步单提','扶猴','摇膀胯','穿林','抱肘、提肘','黑虎提伏虎式','盘怀（槐）']);
-    const actsClean = acts.filter(a => !dropped.has(a.name));
-    // 按预设顺序重排（保证八极等动作先后顺序一致），用户新增动作附在末尾
+    const dropped = new Set(['一指顶墙踮脚马步蹲桩','后横','提胯合练单阳打','猛虎爬山大缠','扶猴','摇膀胯','穿林','抱肘、提肘','黑虎提伏虎式','盘怀（槐）','抽别子挂塔','进步盘提','退步盘提']);
+    const cleanSaved = acts.filter(a => !dropped.has(a.name));
+    // 以预设为基底：预设新增/补回的动作自动并入旧记录；旧记录里保留的条目覆盖预设；用户自加条目附在末尾
     const presetOrder = {};
     DEFAULT_STATE.acts.forEach((x, idx) => { presetOrder[x.name] = idx; });
-    actsClean.sort((a, b) => (presetOrder[a.name] ?? 1e9) - (presetOrder[b.name] ?? 1e9));
+    const savedByName = {};
+    cleanSaved.forEach(a => { savedByName[a.name] = a; });
+    const merged = DEFAULT_STATE.acts.map(p => savedByName[p.name] ? Object.assign({}, p, savedByName[p.name]) : JSON.parse(JSON.stringify(p)));
+    cleanSaved.forEach(a => { if(!(a.name in presetOrder)) merged.push(a); });
+    merged.sort((a, b) => (presetOrder[a.name] ?? 1e9) - (presetOrder[b.name] ?? 1e9));
     return {
-      acts: actsClean,
+      acts: merged,
       cats: cats,
       sel: sel,
       cfg: Object.assign({}, DEFAULT_STATE.cfg, s.cfg||{}),
