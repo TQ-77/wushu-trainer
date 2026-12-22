@@ -20,18 +20,19 @@ document.addEventListener('click', e => {
       state.cats = (state.cats || []).filter(x => x !== c);
       state.sel = state.sel.filter(x => x !== c);
       state.steps = [];
-      if(addingCat === c) addingCat = null;
+      if(addingCat === c){ addingCat = null; addingSub = null; }
       save(); renderLibrary(); toast('已删除分类「' + c + '」'); break;
     }
     case 'start-add': {
       addingCat = el.dataset.cat;
+      addingSub = el.dataset.sub || null;
       renderLibrary();
       const row = document.querySelector('.add-row');
       if(row) row.querySelector('.add-name').focus();
       break;
     }
-    case 'cancel-add': addingCat = null; renderLibrary(); break;
-    case 'add-act': addAction(el.dataset.cat, el.closest('.add-row')); break;
+    case 'cancel-add': addingCat = null; addingSub = null; renderLibrary(); break;
+    case 'add-act': addAction(el.dataset.cat, el.dataset.sub || '', el.closest('.add-row')); break;
     case 'open-detail': openDetail(el.dataset.id); break;
     case 'close-detail': closeDetail(); break;
     case 'del-act': {
@@ -61,50 +62,50 @@ document.addEventListener('click', e => {
     case 'export-plan': exportPlan(); break;
 
     case 'quick-warm': {
-      state.sel = ['热身','压腿','踢腿'];
+      state.sel = ['热身动作库'];
       state.cfg.block = 5; state.cfg.rounds = 1; state.cfg.rest = 30; state.cfg.group = 'cat';
       save(); renderPlanPanel(); generate(); break;
     }
     case 'quick-yc': {
-      state.sel = ['手法','防手'];
+      state.sel = ['咏春拳动作库'];
       state.cfg.block = 4; state.cfg.rounds = 1; state.cfg.rest = 30; state.cfg.group = 'mix';
       save(); renderPlanPanel(); generate(); break;
     }
     case 'quick-fight': {
-      state.sel = ['攻手','攻防','转马'];
+      state.sel = ['咏春拳动作库'];
       state.cfg.block = 5; state.cfg.rounds = 2; state.cfg.rest = 40; state.cfg.group = 'mix';
       save(); renderPlanPanel(); generate(); break;
     }
 
     case 'load-warmup': {
       const names = new Set(state.acts.map(a => a.name));
-      PRESET_WARM.forEach(a => { if(!names.has(a.name)) state.acts.push(A(a.name, a.cat, a.unit, a.value, a.note, a.est, a.intro)); });
-      save(); renderLibrary(); toast('已载入热身综合 20 个动作'); break;
+      PRESET_WARM.forEach(a => { if(!names.has(a.name)) state.acts.push(A(a.name, a.cat, a.unit, a.value, a.note, a.est, a.intro, a.sub)); });
+      save(); renderLibrary(); toast('已载入热身动作库 20 个动作'); break;
     }
     case 'load-basic': {
       const names = new Set(state.acts.map(a => a.name));
-      PRESET_BASIC.forEach(a => { if(!names.has(a.name)) state.acts.push(A(a.name, a.cat, a.unit, a.value, a.note, a.est, a.intro)); });
-      save(); renderLibrary(); toast('已载入咏春基本功 ' + PRESET_BASIC.length + ' 个动作'); break;
+      PRESET_BASIC.forEach(a => { if(!names.has(a.name)) state.acts.push(A(a.name, a.cat, a.unit, a.value, a.note, a.est, a.intro, a.sub)); });
+      save(); renderLibrary(); toast('已载入咏春拳动作库 ' + PRESET_BASIC.length + ' 个动作'); break;
     }
     case 'load-baji': {
       const names = new Set(state.acts.map(a => a.name));
-      PRESET_BAJI.forEach(a => { if(!names.has(a.name)) state.acts.push(A(a.name, a.cat, a.unit, a.value, a.note, a.est, a.intro)); });
-      save(); renderLibrary(); toast('已载入八极单操 ' + PRESET_BAJI.length + ' 式'); break;
+      PRESET_BAJI.forEach(a => { if(!names.has(a.name)) state.acts.push(A(a.name, a.cat, a.unit, a.value, a.note, a.est, a.intro, a.sub)); });
+      save(); renderLibrary(); toast('已载入八极拳动作库 ' + PRESET_BAJI.length + ' 式'); break;
     }
     case 'load-pile': {
       const names = new Set(state.acts.map(a => a.name));
-      PRESET_PILE.forEach(a => { if(!names.has(a.name)) state.acts.push(A(a.name, a.cat, a.unit, a.value, a.note, a.est, a.intro)); });
+      PRESET_PILE.forEach(a => { if(!names.has(a.name)) state.acts.push(A(a.name, a.cat, a.unit, a.value, a.note, a.est, a.intro, a.sub)); });
       save(); renderLibrary(); toast('已载入桩功 ' + PRESET_PILE.length + ' 项'); break;
     }
     case 'restore-all': {
-      state.acts = PRESET_WARM.concat(PRESET_BASIC, PRESET_BAJI, PRESET_PILE).map(a => A(a.name, a.cat, a.unit, a.value, a.note, a.est, a.intro));
-      state.cats = []; addingCat = null;
+      state.acts = PRESET_WARM.concat(PRESET_BASIC, PRESET_BAJI, PRESET_PILE).map(a => A(a.name, a.cat, a.unit, a.value, a.note, a.est, a.intro, a.sub));
+      state.cats = []; addingCat = null; addingSub = null;
       state.steps = [];
       save(); renderLibrary(); toast('已恢复示例动作'); break;
     }
     case 'clear-all': {
       if(!confirm('清空动作库（分类也会一起清掉）？此操作不可撤销。')) return;
-      state.acts = []; state.cats = []; addingCat = null; state.steps = []; state.sel = [];
+      state.acts = []; state.cats = []; addingCat = null; addingSub = null; state.steps = []; state.sel = [];
       save(); renderLibrary(); toast('动作库已清空'); break;
     }
 
@@ -125,7 +126,7 @@ document.addEventListener('click', e => {
 
 document.addEventListener('change', e => {
   const t = e.target;
-  if(t.classList.contains('cat-sel') || t.classList.contains('name-edit') || t.classList.contains('val-edit') || t.classList.contains('unit-sel') || t.classList.contains('note-edit') || t.classList.contains('intro-edit')){
+  if(t.classList.contains('cat-sel') || t.classList.contains('sub-sel') || t.classList.contains('name-edit') || t.classList.contains('val-edit') || t.classList.contains('unit-sel') || t.classList.contains('note-edit') || t.classList.contains('intro-edit')){
     const a = state.acts.find(x => x.id === t.dataset.id);
     if(!a) return;
     if(t.classList.contains('name-edit')){
@@ -144,6 +145,8 @@ document.addEventListener('change', e => {
     }else if(t.classList.contains('unit-sel')){
       a.unit = t.value;
       a.est = a.unit === 'time' ? a.value : 0;
+    }else if(t.classList.contains('sub-sel')){
+      a.sub = t.value;
     }else{
       a.cat = t.value;
     }
@@ -174,7 +177,7 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
     const row = e.target.closest('.add-row');
     const btn = row.querySelector('[data-action="add-act"]');
-    addAction(btn.dataset.cat, row);
+    addAction(btn.dataset.cat, btn.dataset.sub || '', row);
     return;
   }
   if(e.key === 'Enter' && e.target.id === 'newCatName'){ e.preventDefault(); createCat(); return; }
