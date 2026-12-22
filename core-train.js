@@ -169,11 +169,23 @@ function browseSub(cat, sub){
   renderBrowse();
 }
 
-function browseRowHtml(a, i){
+function browseRowHtml(a, i, collapsed){
   const m = [];
   if(a.unit==='time') m.push(a.value+' 秒');
   else if(a.unit==='dist') m.push(a.value+' 米');
   else m.push(a.value+' 次');
+  if(collapsed){
+    const detail = [];
+    if(a.note) detail.push(a.note);
+    if(a.intro) detail.push(a.intro);
+    return '<div class="browse-row br-collapsed">'
+      + '<button class="br-row-toggle" data-action="toggle-detail">'
+      + '<span class="br-name">' + (i+1) + '. ' + esc(a.name) + '</span>'
+      + '<span class="br-meta">' + esc(m.join(' · ')) + '</span>'
+      + '<span class="br-chev">▸</span></button>'
+      + (detail.length ? '<div class="br-detail" hidden>' + detail.map(x => '<div class="br-intro"><span>' + esc(x) + '</span></div>').join('') + '</div>' : '')
+      + '</div>';
+  }
   if(a.note) m.push(a.note);
   return '<div class="browse-row">'
     + '<div class="br-head"><span class="br-name">' + (i+1) + '. ' + esc(a.name) + '</span>'
@@ -193,8 +205,9 @@ function renderBrowse(){
   if(b.sub){
     const list = all.filter(a => (a.sub||'其他')===b.sub);
     subCount = list.length;
+    const collapsed = (b.sub === '单操基本功');
     head = meta.icon + ' ' + esc(meta.label) + ' · ' + esc(b.sub);
-    body = '<div class="browse-list">' + (list.length ? list.map((a,i)=>browseRowHtml(a,i)).join('') : '<div class="empty"><span>暂无动作</span></div>') + '</div>';
+    body = '<div class="browse-list">' + (list.length ? list.map((a,i)=>browseRowHtml(a,i,collapsed)).join('') : '<div class="empty"><span>暂无动作</span></div>') + '</div>';
     topBtn = '<button class="btn primary" data-action="start-sub" data-cat="' + esc(b.cat) + '" data-sub="' + esc(b.sub) + '"><span>训练此组</span></button>';
   }else{
     const subs = subsOf(b.cat, all);
@@ -203,9 +216,9 @@ function renderBrowse(){
     let off = 0;
     body = subs.map(sub => {
       const list = all.filter(a => (a.sub||'其他')===sub);
-      const rows = list.map((a,i)=>browseRowHtml(a, off+i)).join('');
-      off += list.length;
       const readonly = (sub === '单操基本功');
+      const rows = list.map((a,i)=>browseRowHtml(a, off+i, readonly)).join('');
+      off += list.length;
       const headBtn = readonly
         ? '<span class="br-tag">记录查阅</span>'
         : '<button class="btn sm ghost" data-action="start-sub" data-cat="' + esc(b.cat) + '" data-sub="' + esc(sub) + '"><span>训练此组</span></button>';
