@@ -41,6 +41,8 @@
       <div class="row-actions">
         <button class="btn ghost" data-action="load-warmup"><span>载入热身综合</span></button>
         <button class="btn ghost" data-action="load-basic"><span>载入咏春基本功</span></button>
+        <button class="btn ghost" data-action="load-baji"><span>载入八极单操</span></button>
+        <button class="btn ghost" data-action="load-pile"><span>载入桩功</span></button>
         <button class="btn ghost" data-action="restore-all"><span>恢复示例</span></button>
         <button class="btn ghost danger" data-action="clear-all"><span>清空动作库</span></button>
       </div>
@@ -121,6 +123,16 @@
 
 <datalist id="catOptions"></datalist>
 <div id="toast"></div>
+
+<div class="modal-mask" id="detailMask" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-h">
+      <h3><span>动作详情</span></h3>
+      <button class="del" data-action="close-detail" title="关闭">×</button>
+    </div>
+    <div id="detailBody"></div>
+  </div>
+</div>
 
 
 <script src="core.js"></script>
