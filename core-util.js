@@ -137,9 +137,8 @@ function renderHome(){
       + '<span class="hp-primary-sub">纯计时 · 可选每组分钟与分组 · 组间休息</span></button>';
 
     cats.forEach(cat => {
-      const list = state.acts.filter(a => (a.cat||'未分类') === cat);
       const meta = CARD_META[cat] || { icon:'🥋', tag:'', label:cat };
-      const subTxt = (meta.tag || '') + ' · ' + list.length + ' 个动作';
+      const subTxt = meta.tag || '';
       html += '<button class="hp-card" data-action="open-cat" data-cat="' + esc(cat) + '">'
         + '<span class="hp-card-title">' + meta.icon + ' ' + esc(meta.label) + '</span>'
         + '<span class="hp-card-sub">' + esc(subTxt) + '</span></button>';
