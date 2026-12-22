@@ -204,13 +204,15 @@ function renderBrowse(){
   const recordSubs = subs.filter(isRec);
   const routineSubs = subs.filter(s => !isRec(s));
 
-  // —— 门类菜单页：单操 · 基本功 / 套路 两个入口 ——
+  // —— 门类菜单页：散式/单操 · 基本功 / 套路 两个入口 ——
+  const recLabel = b.cat === '咏春拳动作库' ? '散式 · 基本功' : '单操 · 基本功';
+  const recTail  = b.cat === '咏春拳动作库' ? '散式基本功' : '单操基本功';
   if(b.group === 'menu'){
     const recN = all.filter(a => isRec(a.sub||'')).length;
     const rouN = all.length - recN;
     const recBtn = recordSubs.length
       ? '<button class="hp-card" data-action="browse-group" data-cat="' + esc(b.cat) + '" data-group="record">'
-        + '<span class="hp-card-title">单操 · 基本功</span>'
+        + '<span class="hp-card-title">' + esc(recLabel) + '</span>'
         + '<span class="hp-card-sub">' + recN + ' 个动作 · 查阅</span></button>' : '';
     const rouBtn = routineSubs.length
       ? '<button class="hp-card" data-action="browse-group" data-cat="' + esc(b.cat) + '" data-group="routine">'
@@ -241,7 +243,7 @@ function renderBrowse(){
   const groupActs = all.filter(a => listSubs.includes(a.sub||''));
   const subCount = groupActs.length;
   const tail = b.sub ? ' · ' + esc(b.sub)
-    : (b.group === 'record' ? ' · 单操基本功' : (b.group === 'routine' ? ' · 套路' : ''));
+    : (b.group === 'record' ? ' · ' + esc(recTail) : (b.group === 'routine' ? ' · 套路' : ''));
   const head = meta.icon + ' ' + esc(meta.label) + tail;
   const topBtn = (b.group === 'routine' && routineSubs.length)
     ? '<button class="btn primary" data-action="start-cat" data-cat="' + esc(b.cat) + '"><span>开始训练本门类套路</span></button>' : '';
