@@ -368,7 +368,7 @@ body:has(#v-home.on) .tab.on span{color:#7e2a19}
   .meta-line{gap:8px}
   .flow-panel{max-height:none}
   .hdate{min-width:84px}
-  .hp-wrap{gap:14px;max-width:100%}
+  .hp-wrap{gap:14px;max-width:296px}
   .hp-list{gap:10px}
   .hp-card{width:100%;padding:12px 13px}
   .hp-card-sub{font-size:12px}
