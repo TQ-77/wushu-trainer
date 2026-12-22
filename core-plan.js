@@ -79,6 +79,28 @@ function buildSteps(){
   return { steps, blocks, rounds, pool };
 }
 
+/* 纯计时器：不绑定具体动作，按每组分钟 × 组数循环，组间休息 */
+function buildTimerSteps(){
+  const t = state.timer || DEFAULT_STATE.timer;
+  const mins = Math.max(1, Math.round(t.mins) || 3);
+  const groups = Math.max(1, Math.round(t.groups) || 3);
+  const rest = Math.max(0, Math.round(t.rest) || 0);
+  const workSec = mins * 60;
+  const steps = [];
+  for(let g = 1; g <= groups; g++){
+    steps.push({
+      kind:'work', timerOnly:true, name:'第 ' + g + ' 组', cat:'', sub:'',
+      unit:'time', value:workSec, note:'', intro:'',
+      blockNo:g, round:1, rounds:1, seconds:workSec
+    });
+    if(rest > 0 && g < groups){
+      steps.push({ kind:'rest', seconds:rest, blockNo:g, round:1, rounds:1, last:false });
+    }
+  }
+  if(steps.length) steps[steps.length-1].last = true;
+  return { steps, groups, workSec, rest };
+}
+
 function totalSeconds(steps){
   return steps.reduce((s, x) => s + (x.kind === 'rest' ? x.seconds : (x.seconds || 0)), 0);
 }

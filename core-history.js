@@ -24,10 +24,10 @@ function renderHistory(){
     const ds = (d.getMonth()+1) + '月' + d.getDate() + '日 ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
     html += '<div class="hrow">'
       + '<span class="hdate">' + ds + '</span>'
-      + '<span class="hmain">' + x.works + ' / ' + (x.total||x.works) + ' 个动作'
+      + '<span class="hmain">' + x.works + ' / ' + (x.total||x.works) + (x.timerOnly ? ' 组' : ' 个动作')
       +   (x.cats && x.cats.length ? '<small> · ' + esc(x.cats.map(catLabel).join('、')) + '</small>' : '')
       +   (x.completed ? '' : '<small> · 中途结束</small>')
-      +   (x.names && x.names.length ? '<small class="hnames">动作：' + esc(x.names.join('、')) + '</small>' : '')
+      +   (x.names && x.names.length ? '<small class="hnames">' + (x.timerOnly ? '组别：' : '动作：') + esc(x.names.join('、')) + '</small>' : '')
       + '</span>'
       + '<span class="htime">' + mmss(x.seconds) + '</span>'
       + '</div>';
