@@ -173,7 +173,6 @@ function browseSub(cat, sub){
 
 function browseRowHtml(a, i, collapsed){
   const unit = a.unit==='time' ? a.value+' 秒' : (a.unit==='dist' ? a.value+' 米' : a.value+' 次');
-  const note = a.note ? '<span class="br-note">' + esc(a.note) + '</span>' : '';
   if(collapsed){
     const detail = a.intro
       ? '<div class="br-detail" hidden><div class="br-intro"><span>' + esc(a.intro) + '</span></div></div>'
@@ -183,7 +182,6 @@ function browseRowHtml(a, i, collapsed){
       + '<span class="br-idx">' + (i+1) + '</span>'
       + '<span class="br-name">' + esc(a.name) + '</span>'
       + '<span class="br-meta">' + esc(unit) + '</span>'
-      + note
       + '<span class="br-chev">▸</span></button>'
       + detail
       + '</div>';
