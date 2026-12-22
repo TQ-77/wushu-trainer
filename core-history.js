@@ -25,7 +25,7 @@ function renderHistory(){
     html += '<div class="hrow">'
       + '<span class="hdate">' + ds + '</span>'
       + '<span class="hmain">' + x.works + ' / ' + (x.total||x.works) + ' 个动作'
-      +   (x.cats && x.cats.length ? '<small> · ' + esc(x.cats.join('、')) + '</small>' : '')
+      +   (x.cats && x.cats.length ? '<small> · ' + esc(x.cats.map(catLabel).join('、')) + '</small>' : '')
       +   (x.completed ? '' : '<small> · 中途结束</small>')
       +   (x.names && x.names.length ? '<small class="hnames">动作：' + esc(x.names.join('、')) + '</small>' : '')
       + '</span>'

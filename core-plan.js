@@ -35,7 +35,8 @@ function estimateStep(a){
 
 function buildSteps(){
   const cfg = state.cfg;
-  const pool = state.acts.filter(a => state.sel.includes(a.cat));
+  let pool = state.acts.filter(a => state.sel.includes(a.cat));
+  if(state.subFilter) pool = pool.filter(a => (a.sub||'其他') === state.subFilter);
   if(!pool.length) return null;
 
   let blocks = [];
@@ -65,7 +66,7 @@ function buildSteps(){
     blocks.forEach((b, bi) => {
       b.acts.forEach(a => {
         steps.push({
-          kind:'work', name:a.name, cat:a.cat, sub:a.sub||'', unit:a.unit, value:a.value, note:a.note,
+          kind:'work', name:a.name, cat:a.cat, sub:a.sub||'', unit:a.unit, value:a.value, note:a.note, intro:a.intro||'',
           blockNo: bi+1, round: r, rounds: rounds,
           seconds: cfg.estimate ? estimateStep(a) : (a.unit==='time' ? a.value : 0)
         });
